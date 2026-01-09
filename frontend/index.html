@@ -22,23 +22,47 @@
             padding: 20px 30px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
         }
         .header h1 {
             color: #333;
+            margin-bottom: 20px;
         }
-        .user-info {
+        .user-section {
             display: flex;
+            gap: 10px;
             align-items: center;
-            gap: 15px;
+            margin-bottom: 15px;
         }
         .user-select {
-            padding: 8px 12px;
+            flex: 1;
+            padding: 10px;
             border: 2px solid #e0e0e0;
             border-radius: 4px;
             font-size: 14px;
+        }
+        .btn-new-user {
+            padding: 10px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-new-user:hover {
+            background: #0b7dda;
+        }
+        .btn-delete-user {
+            padding: 10px 20px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-delete-user:hover {
+            background: #da190b;
         }
         .container {
             max-width: 800px;
@@ -59,7 +83,7 @@
             gap: 10px;
             margin-bottom: 30px;
         }
-        input[type="text"] {
+        input[type="text"], input[type="email"] {
             flex: 1;
             padding: 12px;
             border: 2px solid #e0e0e0;
@@ -128,16 +152,75 @@
             padding: 40px;
             color: #999;
         }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-save {
+            flex: 1;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>Task Management System</h1>
-        <div class="user-info">
-            <span>User:</span>
+        <div class="user-section">
             <select class="user-select" id="userSelect">
                 <option value="">Select User</option>
             </select>
+            <button type="button" class="btn-new-user" id="newUserBtn">New User</button>
+            <button type="button" class="btn-delete-user" id="deleteUserBtn">Delete User</button>
         </div>
     </div>
 
@@ -155,6 +238,24 @@
         </div>
     </div>
 
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <h2>Create New User</h2>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="usernameInput" style="width: 100%;" />
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="emailInput" style="width: 100%;" />
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeUserModal()">Cancel</button>
+                <button class="btn-save" onclick="saveUser()">Create</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const TASK_API = 'http://localhost:8001';
         const USER_API = 'http://localhost:8002';
@@ -167,8 +268,13 @@
                 const users = await response.json();
                 
                 const select = document.getElementById('userSelect');
+                const currentValue = select.value;
                 select.innerHTML = '<option value="">Select User</option>' + 
                     users.map(u => `<option value="${u.id}">${u.username}</option>`).join('');
+                
+                if (currentValue) {
+                    select.value = currentValue;
+                }
             } catch (error) {
                 console.error('Error loading users:', error);
             }
@@ -186,11 +292,78 @@
             }
         }
 
+        function openUserModal() {
+            document.getElementById('userModal').classList.add('active');
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('emailInput').value = '';
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        async function saveUser() {
+            const username = document.getElementById('usernameInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+            
+            if (!username || !email) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${USER_API}/users/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert(error.detail || 'Error creating user');
+                    return;
+                }
+                
+                closeUserModal();
+                await loadUsers();
+                alert('User created successfully!');
+            } catch (error) {
+                console.error('Error creating user:', error);
+                alert('Error creating user');
+            }
+        }
+
+        async function deleteUser() {
+            if (!currentUserId) {
+                alert('Please select a user first');
+                return;
+            }
+            
+            if (!confirm('Delete this user? This cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                await fetch(`${USER_API}/users/${currentUserId}`, {
+                    method: 'DELETE'
+                });
+                
+                currentUserId = null;
+                document.getElementById('taskList').innerHTML = '';
+                document.getElementById('taskEmptyState').style.display = 'none';
+                await loadUsers();
+                alert('User deleted successfully!');
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert('Error deleting user');
+            }
+        }
+
         async function loadTasks() {
             if (!currentUserId) return;
             
             try {
-                const response = await fetch(`${TASK_API}/tasks/`);
+                const response = await fetch(`${TASK_API}/tasks/user/${currentUserId}`);
                 const tasks = await response.json();
                 
                 const taskList = document.getElementById('taskList');
@@ -236,7 +409,11 @@
                 await fetch(`${TASK_API}/tasks/`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title, completed: false })
+                    body: JSON.stringify({
+                        user_id: currentUserId,
+                        title: title,
+                        completed: false
+                    })
                 });
                 
                 input.value = '';
@@ -276,6 +453,8 @@
 
         // Event Listeners
         document.getElementById('userSelect').addEventListener('change', switchUser);
+        document.getElementById('newUserBtn').addEventListener('click', openUserModal);
+        document.getElementById('deleteUserBtn').addEventListener('click', deleteUser);
         document.getElementById('addTaskBtn').addEventListener('click', createTask);
         document.getElementById('taskInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
@@ -288,7 +467,7 @@
         document.getElementById('taskList').addEventListener('change', (e) => {
             if (e.target.classList.contains('task-checkbox')) {
                 const taskId = parseInt(e.target.dataset.taskId);
-                const completed = e.target.dataset.completed === 'false';
+                const completed = e.target.checked;
                 toggleTask(taskId, completed);
             }
         });

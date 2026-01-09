@@ -14,15 +14,15 @@ router = APIRouter()
 
 @router.post("/", response_model=TaskResponse, status_code=201)
 def create_task(task: TaskCreate, db: Session = Depends(get_db)):
-    db_task = Task(title=task.title, completed=task.completed)
+    db_task = Task(user_id=task.user_id, title=task.title, completed=task.completed)
     db.add(db_task)
     db.commit()
     db.refresh(db_task)
     return db_task
 
-@router.get("/", response_model=List[TaskResponse])
-def list_tasks(db: Session = Depends(get_db)):
-    tasks = db.query(Task).all()
+@router.get("/user/{user_id}", response_model=List[TaskResponse])
+def list_user_tasks(user_id: int, db: Session = Depends(get_db)):
+    tasks = db.query(Task).filter(Task.user_id == user_id).all()
     return tasks
 
 @router.get("/{task_id}", response_model=TaskResponse)
