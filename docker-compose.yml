@@ -1,0 +1,72 @@
+# Docker Compose version
+version: '3.8'
+
+# Define all services (containers)
+services:
+  
+  # Task Service
+  task-service:
+    # Set the name of the image:
+    image: task-service-image:latest
+  
+    # Build from Dockerfile in this directory
+    build: ./backend/task-service
+    
+    # Container name (easier to identify)
+    container_name: task-service
+    
+    # Port mapping: host:container
+    # Access on localhost:8001 → goes to container port 8001
+    ports:
+      - "8001:8001"
+    
+    # Environment variables
+    environment:
+      # Use SQLite for simplicity (file-based database)
+      - DATABASE_URL=sqlite:///./tasks.db
+    
+    # Restart policy: always restart if it crashes
+    restart: unless-stopped
+    
+    # Connect to custom network (services can talk to each other)
+    networks:
+      - app-network
+
+  # User Service  
+  user-service:
+    image: user-service-image:latest
+    build: ./backend/user-service
+    container_name: user-service
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=sqlite:///./users.db
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Frontend
+  frontend:
+    image: frontend-image:latest
+    build: ./frontend
+    container_name: frontend
+    ports:
+      # Nginx serves on port 80 inside, we map to 8080 outside
+      - "8080:80"
+    
+    # Frontend depends on backend services
+    # Docker starts backend first, then frontend
+    depends_on:
+      - task-service
+      - user-service
+    
+    restart: unless-stopped
+    networks:
+      - app-network
+
+# Custom network: allows containers to communicate
+# They can use service names as hostnames
+# e.g., frontend can call http://task-service:8001
+networks:
+  app-network:
+    driver: bridge

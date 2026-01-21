@@ -1,0 +1,97 @@
+# GitLab CI/CD Pipeline
+# Runs automatically when you push code
+
+# Define pipeline stages (run in order)
+stages:
+  - test        # Run tests first
+  - build       # Build Docker images
+  - deploy      # Deploy (placeholder for now)
+
+# Variables used across all jobs
+variables:
+  # Use Docker-in-Docker to build images
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+
+# Job 1: Test Task Service
+test-task-service:
+  # Which stage this belongs to
+  stage: test
+  
+  # Use Python image
+  image: python:3.10-slim
+  
+  # Commands to run
+  script:
+    - cd backend/task-service
+    - pip install -r requirements.txt
+    - export PYTHONPATH=.
+    - pytest -v
+  
+  # Only run on main branch and merge requests (add '-test1' if I want to use test branch)
+  only:
+    - main
+    - test1
+    - merge_requests
+
+# Job 2: Test User Service
+test-user-service:
+  stage: test
+  image: python:3.10-slim
+  script:
+    - cd backend/user-service
+    - pip install -r requirements.txt
+    - export PYTHONPATH=.
+    - pytest -v
+  only:
+    - main
+    - test1
+    - merge_requests
+
+# Job 3: Build Docker Images
+build-images:
+  stage: build
+  
+  # Use Docker image to run Docker commands
+  image: docker:20.10.16
+  
+  # Enable Docker-in-Docker service
+  services:
+    - docker:20.10.16-dind
+  
+  # Before running script
+  before_script:
+    # Login to GitLab Container Registry (stores images)
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  
+  script:
+    # Build task-service image
+    - docker build -t $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA ./backend/task-service
+    
+    # Build user-service image
+    - docker build -t $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA ./backend/user-service
+    
+    # Build frontend image
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA ./frontend
+    
+    # Push images to registry
+    - docker push $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+  
+  # Only build on main branch
+  only:
+    - main
+    - test1
+
+
+# Job 4: Deploy (Placeholder)
+deploy-staging:
+  stage: deploy
+  script:
+    - echo "Deployment will be added in Phase 3"
+  only:
+    - main
+    - test1
+  # Manual trigger (click button in GitLab to deploy)
+  when: manual
