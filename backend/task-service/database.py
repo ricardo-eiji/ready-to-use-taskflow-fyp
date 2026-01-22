@@ -4,6 +4,10 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tasks.db")
+    # This means:   
+        # SQLite will create a file called tasks.db
+        # Location: current working directory of the container
+        # Usually: /app/tasks.db
 
 engine = create_engine(
     DATABASE_URL,

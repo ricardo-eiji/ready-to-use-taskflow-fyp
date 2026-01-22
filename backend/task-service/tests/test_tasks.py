@@ -38,35 +38,39 @@ def test_ready():
     assert response.json()["status"] == "ready"
 
 def test_create_task():
-    response = client.post("/tasks/", json={"title": "Test Task"})
+    response = client.post("/tasks/", json={"user_id": 1, "title": "Test Task"})
     assert response.status_code == 201
     data = response.json()
     assert data["title"] == "Test Task"
+    assert data["user_id"] == 1
     assert data["completed"] is False
 
-def test_list_tasks():
-    client.post("/tasks/", json={"title": "Task 1"})
-    client.post("/tasks/", json={"title": "Task 2"})
-    response = client.get("/tasks/")
+def test_list_user_tasks():
+    client.post("/tasks/", json={"user_id": 1, "title": "Task 1"})
+    client.post("/tasks/", json={"user_id": 1, "title": "Task 2"})
+    client.post("/tasks/", json={"user_id": 2, "title": "Task 3"})
+    
+    response = client.get("/tasks/user/1")
     assert response.status_code == 200
-    assert len(response.json()) == 2
+    data = response.json()
+    assert len(data) == 2
 
 def test_get_task():
-    create_response = client.post("/tasks/", json={"title": "Get Test"})
+    create_response = client.post("/tasks/", json={"user_id": 1, "title": "Get Test"})
     task_id = create_response.json()["id"]
     response = client.get(f"/tasks/{task_id}")
     assert response.status_code == 200
     assert response.json()["title"] == "Get Test"
 
 def test_update_task():
-    create_response = client.post("/tasks/", json={"title": "Old"})
+    create_response = client.post("/tasks/", json={"user_id": 1, "title": "Old"})
     task_id = create_response.json()["id"]
     response = client.put(f"/tasks/{task_id}", json={"completed": True})
     assert response.status_code == 200
     assert response.json()["completed"] is True
 
 def test_delete_task():
-    create_response = client.post("/tasks/", json={"title": "Delete Me"})
+    create_response = client.post("/tasks/", json={"user_id": 1, "title": "Delete Me"})
     task_id = create_response.json()["id"]
     response = client.delete(f"/tasks/{task_id}")
     assert response.status_code == 204

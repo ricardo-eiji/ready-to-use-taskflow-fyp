@@ -1,0 +1,35 @@
+# Don't copy these files into Docker images
+# Speeds up builds and reduces image size
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Database files (will be created inside container)
+*.db
+*.sqlite
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Tests (not needed in production)
+tests/
+*.pytest_cache/
+
+# Documentation
+README.md
+*.md

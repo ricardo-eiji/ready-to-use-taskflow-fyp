@@ -1,0 +1,100 @@
+stages:
+  - test        
+  - build       
+  # - test_image
+  - deploy      
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+# ================= Test the code before creating Image ===================
+test-task-service:
+  stage: test
+  image: python:3.10-slim
+  script:
+    - cd backend/task-service
+    - pip install -r requirements.txt
+    # - export PYTHONPATH=.
+    - pytest -v
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "test1"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+test-user-service:
+  stage: test
+  image: python:3.10-slim
+  script:
+    - cd backend/user-service
+    - pip install -r requirements.txt
+    # - export PYTHONPATH=.
+    - pytest -v
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "test1"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# ================= Create Images + test images ===================
+build-images:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    # ================= BACKEND: task-service =================
+    # Build image
+    - docker build -t task-service:test ./backend/task-service
+    # Test image (inside container)
+    - docker run --rm task-service:test pytest -v
+    # Tag ONLY after tests pass
+    - docker tag task-service:test $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
+    # Push tested image
+    - docker push $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
+
+    # ================= BACKEND: user-service =================
+    - docker build -t user-service:test ./backend/user-service
+    - docker run --rm user-service:test pytest -v
+    - docker tag user-service:test $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
+    
+    # ================= FRONTEND =================
+    # Frontend = build success is the test
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA ./frontend
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" # Images represent production artifacts (Image for Prod)
+    - if: $CI_COMMIT_BRANCH == "test1"
+# # ================= Test Images ===================
+# test-task-service-image:
+#   stage: test_image
+#   image: docker:20.10.16
+#   services:
+#     - docker:20.10.16-dind
+#   script:
+#     - docker run --rm $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA pytest -v
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main"
+#     - if: $CI_COMMIT_BRANCH == "test1"
+
+# test-user-service-image:
+#   stage: test_image
+#   image: docker:20.10.16
+#   services:
+#     - docker:20.10.16-dind
+#   script:
+#     - docker run --rm $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA pytest -v
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main"
+#     - if: $CI_COMMIT_BRANCH == "test1"
+# ================= // ===================
+deploy-staging:
+  stage: deploy
+  script:
+    - echo "Deployment will be added in Phase 3"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "test1"
+  when: manual
