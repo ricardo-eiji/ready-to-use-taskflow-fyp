@@ -4,6 +4,9 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./users.db")
+    # This means:
+        # SQLite will create users.db
+        # Location: inside the container, usually /app/users.db
 
 engine = create_engine(
     DATABASE_URL,
