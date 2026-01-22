@@ -1,31 +1,40 @@
 # Start from official Python image
 # "3.10-slim" = Python 3.10, minimal size (no unnecessary tools)
 FROM python:3.10-slim
+    # FROM = chooses the base image (for the container)
 
-# Set working directory inside container
-# All commands will run from this directory
+# Set "/app" as the working directory inside the container
 WORKDIR /app
+    # WORKDIR = creates (if needed) and switches to this directory
+    # All next commands run from /app
 
-# Copy requirements first (Docker layer caching optimization)
-# If requirements.txt doesn't change, this layer is reused
+# Copy only requirements file first (better cache usage)
 COPY requirements.txt .
+    # COPY = copies file from host → container
+    # Docker looks for "requirements.txt" in the SAME LEVEL as the Dockerfile
+    # requirements.txt (host build context) → /app/requirements.txt (container)
 
 # Install Python dependencies
-# --no-cache-dir = Don't save downloaded packages (saves space)
 RUN pip install --no-cache-dir -r requirements.txt
+    # RUN = executes command during build (docker compose build) (Builds the image)
+    # pip intall = Actual command 
+    # --no-cache-dir = don’t keep downloaded packages (smaller image)
+    # -r requirements.txt = tells pip to read dependencies from the file
 
-# Copy all application code
-# . means "current directory on host" → /app in container
-COPY . .
+# Copy all remaining application files
+COPY . . 
+    # First "." = all files in build context (same level as Dockerfile)
+    # Second "." = '/app' inside container (WORKDIR)
 
 # Expose port 8001 (documentation, doesn't actually open port)
 # Tells developers which port the app uses
 EXPOSE 8001
+    # EXPOSE = documentation only
 
-# Set environment variable for Python path
-# Fixes the import issues we had earlier
+# Set Python module path
 ENV PYTHONPATH=/app
+    # ENV = environment variable inside container
 
-# Command to run when container starts
-# uvicorn = ASGI server, main:app = main.py's app object
+# Start the application
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]
+    # CMD = command executed when container starts

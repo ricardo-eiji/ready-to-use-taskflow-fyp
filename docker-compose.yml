@@ -23,7 +23,7 @@ services:
     # Environment variables
     environment:
       # Use SQLite for simplicity (file-based database)
-      - DATABASE_URL=sqlite:///./tasks.db
+      - DATABASE_URL=sqlite:////app/database/tasks.db
     
     # Restart policy: always restart if it crashes
     restart: unless-stopped
@@ -31,6 +31,9 @@ services:
     # Connect to custom network (services can talk to each other)
     networks:
       - app-network
+    
+    volumes:
+      - task_db:/app/database
 
   # User Service  
   user-service:
@@ -40,10 +43,13 @@ services:
     ports:
       - "8002:8002"
     environment:
-      - DATABASE_URL=sqlite:///./users.db
+      - DATABASE_URL=sqlite:////app/database/users.db
     restart: unless-stopped
     networks:
       - app-network
+
+    volumes:
+      - user_db:/app/database
 
   # Frontend
   frontend:
@@ -70,3 +76,9 @@ services:
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  task_db:
+  user_db:
+
+  

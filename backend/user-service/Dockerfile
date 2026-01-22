@@ -6,6 +6,7 @@ WORKDIR /app
 # Copy and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+    # RUN = reads /app/requirements.txt inside the container, not from VS Code
 
 # Copy application code
 COPY . .
@@ -14,7 +15,7 @@ COPY . .
 EXPOSE 8002
 
 # Set Python path
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app 
 
 # Start user service on port 8002
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002"]

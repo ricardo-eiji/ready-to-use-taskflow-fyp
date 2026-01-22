@@ -1,13 +1,12 @@
-# Use nginx (web server) to serve static HTML
-# Alpine = tiny Linux distribution (5MB vs 100MB+)
+# Use nginx to serve static files
 FROM nginx:alpine
 
-# Copy our HTML file to nginx's default serving directory
-# nginx serves files from /usr/share/nginx/html
+# Copy all frontend files to nginx directory
 COPY index.html /usr/share/nginx/html/
+COPY css/ /usr/share/nginx/html/css/
+COPY js/ /usr/share/nginx/html/js/
 
-# Expose port 80 (HTTP default)
+# Expose port 80
 EXPOSE 80
 
-# nginx starts automatically, no CMD needed
-# The base image already has: CMD ["nginx", "-g", "daemon off;"]
+# nginx starts automatically
