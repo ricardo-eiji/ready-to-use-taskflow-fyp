@@ -52,6 +52,7 @@ build-images:
     # - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
   rules:
     - if: $CI_COMMIT_BRANCH == "main" # Images represent production artifacts (Image for Prod)
+    - if: $CI_COMMIT_BRANCH == "test1"
 # ================= Test Images ===================
 test-task-service-image:
   stage: test_image
@@ -62,6 +63,7 @@ test-task-service-image:
     - docker run --rm $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA pytest -v
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "test1"
 
 test-user-service-image:
   stage: test_image
@@ -72,6 +74,7 @@ test-user-service-image:
     - docker run --rm $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA pytest -v
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "test1"
 # ================= // ===================
 deploy-staging:
   stage: deploy
@@ -79,4 +82,5 @@ deploy-staging:
     - echo "Deployment will be added in Phase 3"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "test1"
   when: manual
