@@ -8,4 +8,5 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, nullable=False, index=True)
     email = Column(String, unique=True, nullable=False, index=True)
+    hashed_password = Column(String, nullable=False)  # NEW: Store hashed password
     created_at = Column(DateTime, default=datetime.utcnow)

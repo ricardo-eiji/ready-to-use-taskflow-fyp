@@ -4,3 +4,8 @@ sqlalchemy==2.0.23
 pydantic==2.5.0
 pytest==7.4.3
 httpx==0.25.1
+psycopg2-binary==2.9.9
+
+python-jose[cryptography]==3.3.0  # ADD THIS - JWT tokens
+passlib[bcrypt]==1.7.4            # ADD THIS - Password hashing
+python-multipart==0.0.6           # ADD THIS - Form data
