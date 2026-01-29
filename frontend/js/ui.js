@@ -6,29 +6,56 @@ const UI = {
         currentUserId: null
     },
     
-    // User dropdown management
-    async loadUsers() {
-        try {
-            const users = await API.users.getAll();
-            const select = document.getElementById('userSelect');
-            const currentValue = select.value;
-            
-            select.innerHTML = '<option value="">Select User</option>' + 
-                users.map(u => `<option value="${u.id}">${u.username}</option>`).join('');
-            
-            if (currentValue) {
-                select.value = currentValue;
-            }
-        } catch (error) {
-            console.error('Error loading users:', error);
+    // Show/hide pages
+    showAuthPage() {
+        document.getElementById('authPage').style.display = 'flex';
+        document.getElementById('appPage').style.display = 'none';
+    },
+    
+    showAppPage() {
+        document.getElementById('authPage').style.display = 'none';
+        document.getElementById('appPage').style.display = 'block';
+        this.loadTasks();
+    },
+    
+    showLogin() {
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('registerForm').style.display = 'none';
+    },
+    
+    showRegister() {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'block';
+    },
+    
+    // Check authentication on page load
+    checkAuth() {
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            this.showAppPage();
+        } else {
+            this.showAuthPage();
         }
     },
     
     // Task list rendering
     async loadTasks() {
-        if (!this.state.currentUserId) return;
+        const token = localStorage.getItem('authToken');
+        if (!token) return;
         
         try {
+            // Get current user ID from token (decode JWT)
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            const username = payload.sub;
+            
+            // Get user ID from username
+            const users = await API.users.getAll();
+            const currentUser = users.find(u => u.username === username);
+            if (!currentUser) return;
+            
+            this.state.currentUserId = currentUser.id;
+            
+            // Load tasks
             const tasks = await API.tasks.getUserTasks(this.state.currentUserId);
             const taskList = document.getElementById('taskList');
             const emptyState = document.getElementById('taskEmptyState');
@@ -55,32 +82,6 @@ const UI = {
             `).join('');
         } catch (error) {
             console.error('Error loading tasks:', error);
-        }
-    },
-    
-    // Modal management
-    modal: {
-        open() {
-            document.getElementById('userModal').classList.add('active');
-            document.getElementById('usernameInput').value = '';
-            document.getElementById('emailInput').value = '';
-        },
-        
-        close() {
-            document.getElementById('userModal').classList.remove('active');
-        }
-    },
-    
-    // User selection
-    switchUser() {
-        const select = document.getElementById('userSelect');
-        this.state.currentUserId = select.value ? parseInt(select.value) : null;
-        
-        if (this.state.currentUserId) {
-            this.loadTasks();
-        } else {
-            document.getElementById('taskList').innerHTML = '';
-            document.getElementById('taskEmptyState').style.display = 'none';
         }
     }
 };

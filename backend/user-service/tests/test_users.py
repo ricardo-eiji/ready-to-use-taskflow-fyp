@@ -3,6 +3,22 @@ from app.main import app
 
 client = TestClient(app)
 
+def create_user_and_login(client):
+    client.post("/users/", json={
+        "username": "testuser",
+        "email": "test@test.com",
+        "password": "password123"
+    })
+
+    login = client.post("/users/login", data={
+        "username": "testuser",
+        "password": "password123"
+    })
+
+    token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
 def register_user(email="test@example.com", password="password123"):
     return client.post(
         "/users/register",
@@ -40,3 +56,9 @@ def test_delete_user():
     headers = get_auth_headers()
     response = client.delete("/users/1", headers=headers)
     assert response.status_code in (200, 204)
+
+def test_list_users():
+    headers = create_user_and_login(client)
+    response = client.get("/users/", headers=headers)
+    assert response.status_code == 200
+

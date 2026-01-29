@@ -4,7 +4,7 @@ from datetime import datetime
 class UserCreate(BaseModel):
     username: str
     email: EmailStr
-    password: str  # NEW: Accept password
+    password: str
 
 class UserLogin(BaseModel):  # NEW: Login schema
     username: str
@@ -17,11 +17,11 @@ class UserUpdate(BaseModel):
 class UserResponse(BaseModel):
     id: int
     username: str
-    email: str
-    created_at: datetime
+    email: EmailStr
 
     class Config:
         from_attributes = True
+
 
 class Token(BaseModel):  # NEW: Token response
     access_token: str

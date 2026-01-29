@@ -1,64 +1,71 @@
 // Main Application Logic - Event handlers and initialization
 
-// User Management Handlers
-async function handleCreateUser() {
-    const username = document.getElementById('usernameInput').value.trim();
-    const email = document.getElementById('emailInput').value.trim();
-    
-    if (!username || !email) {
-        alert('Please fill in all fields');
+// Auth Handlers
+async function handleLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    if (!username || !password) {
+        alert('Please fill all fields');
         return;
     }
-    
+
     try {
-        const response = await API.users.create(username, email);
-        
-        if (!response.ok) {
-            const error = await response.json();
-            alert(error.detail || 'Error creating user');
+        const res = await API.auth.login(username, password);
+        if (!res.ok) {
+            alert('Invalid credentials');
             return;
         }
-        
-        UI.modal.close();
-        await UI.loadUsers();
-        alert('User created successfully!');
-    } catch (error) {
-        console.error('Error creating user:', error);
-        alert('Error creating user');
+
+        UI.showAppPage();
+    } catch (err) {
+        console.error(err);
+        alert('Login error');
     }
 }
 
-async function handleDeleteUser() {
-    if (!UI.state.currentUserId) {
-        alert('Please select a user first');
+async function handleRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value.trim();
+
+    if (!username || !email || !password) {
+        alert('Please fill all fields');
         return;
     }
-    
-    if (!confirm('Delete this user? This cannot be undone.')) {
-        return;
-    }
-    
+
     try {
-        await API.users.delete(UI.state.currentUserId);
-        
-        UI.state.currentUserId = null;
-        document.getElementById('taskList').innerHTML = '';
-        document.getElementById('taskEmptyState').style.display = 'none';
-        await UI.loadUsers();
-        alert('User deleted successfully!');
-    } catch (error) {
-        console.error('Error deleting user:', error);
-        alert('Error deleting user');
+        const registerRes = await API.auth.register(username, email, password);
+
+        if (!registerRes.ok) {
+            const err = await registerRes.json();
+            alert(err.detail || 'Registration failed');
+            return;
+        }
+
+        // Auto-login after registration
+        const loginRes = await API.auth.login(username, password);
+        if (!loginRes.ok) {
+            alert('Registration successful! Please login.');
+            UI.showLogin();
+            return;
+        }
+
+        UI.showAppPage();
+    } catch (err) {
+        console.error(err);
+        alert('Registration error');
     }
+}
+
+function handleLogout() {
+    API.auth.logout();
+    UI.showAuthPage();
+    UI.showLogin();
 }
 
 // Task Management Handlers
 async function handleCreateTask() {
-    if (!UI.state.currentUserId) {
-        alert('Please select a user first');
-        return;
-    }
-    
     const input = document.getElementById('taskInput');
     const title = input.value.trim();
     
@@ -95,12 +102,28 @@ async function handleDeleteTask(taskId) {
 
 // Event Listeners Setup
 function initializeEventListeners() {
-    // User events
-    document.getElementById('userSelect').addEventListener('change', () => UI.switchUser());
-    document.getElementById('newUserBtn').addEventListener('click', () => UI.modal.open());
-    document.getElementById('deleteUserBtn').addEventListener('click', handleDeleteUser);
-    document.getElementById('cancelUserBtn').addEventListener('click', () => UI.modal.close());
-    document.getElementById('saveUserBtn').addEventListener('click', handleCreateUser);
+    // Auth events
+    document.getElementById('loginBtn').addEventListener('click', handleLogin);
+    document.getElementById('registerBtn').addEventListener('click', handleRegister);
+    document.getElementById('showRegister').addEventListener('click', (e) => {
+        e.preventDefault();
+        UI.showRegister();
+    });
+    document.getElementById('showLogin').addEventListener('click', (e) => {
+        e.preventDefault();
+        UI.showLogin();
+    });
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+    
+    // Enter key for login
+    document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+    
+    // Enter key for register
+    document.getElementById('regPassword').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleRegister();
+    });
     
     // Task events
     document.getElementById('addTaskBtn').addEventListener('click', handleCreateTask);
@@ -132,5 +155,5 @@ function initializeEventListeners() {
 // Initialize application
 document.addEventListener('DOMContentLoaded', () => {
     initializeEventListeners();
-    UI.loadUsers();
+    UI.checkAuth();
 });
