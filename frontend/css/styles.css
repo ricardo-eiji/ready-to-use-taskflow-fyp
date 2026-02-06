@@ -208,3 +208,9 @@ input:focus {
     padding: 40px;
     color: #999;
 }
+
+.btn-secondary {
+    background: #2196F3;
+    padding: 10px 20px;
+    font-size: 14px;
+}

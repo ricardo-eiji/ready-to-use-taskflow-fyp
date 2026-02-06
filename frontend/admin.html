@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Task Management</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>Admin Panel</h1>
+            <div class="header-actions">
+                <span id="adminUsername"></span>
+                <button id="backToApp" class="btn-secondary">Back to App</button>
+                <button id="adminLogout" class="btn-danger">Logout</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <p class="stat-number" id="totalUsers">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Tasks</h3>
+                    <p class="stat-number" id="totalTasks">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Completed Tasks</h3>
+                    <p class="stat-number" id="completedTasks">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Users</h3>
+                    <p class="stat-number" id="activeUsers">0</p>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="admin-panel">
+                <div class="panel-header">
+                    <h2>User Management</h2>
+                    <input type="text" id="searchUsers" placeholder="Search users..." class="search-input">
+                </div>
+                
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Created At</th>
+                                <th>Tasks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" class="loading">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- User Details Modal -->
+            <div id="userDetailsModal" class="modal">
+                <div class="modal-content modal-large">
+                    <div class="modal-header">
+                        <h2>User Details</h2>
+                        <button class="close-btn" onclick="closeUserDetails()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="user-info">
+                            <p><strong>Username:</strong> <span id="detailUsername"></span></p>
+                            <p><strong>Email:</strong> <span id="detailEmail"></span></p>
+                            <p><strong>User ID:</strong> <span id="detailUserId"></span></p>
+                            <p><strong>Created:</strong> <span id="detailCreated"></span></p>
+                        </div>
+                        <h3>User's Tasks</h3>
+                        <div id="userTasksList" class="tasks-list"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
