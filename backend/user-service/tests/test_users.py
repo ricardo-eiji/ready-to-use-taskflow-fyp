@@ -1,64 +1,138 @@
+import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from main import app
+from database import Base, get_db
+
+TEST_DATABASE_URL = "sqlite:///./test_users.db"
+engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def override_get_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+app.dependency_overrides[get_db] = override_get_db
+
+
+@pytest.fixture(autouse=True)
+def setup_database():
+    Base.metadata.create_all(bind=engine)
+    yield
+    Base.metadata.drop_all(bind=engine)
+
 
 client = TestClient(app)
 
-def create_user_and_login(client):
-    client.post("/users/", json={
-        "username": "testuser",
-        "email": "test@test.com",
-        "password": "password123"
-    })
 
-    login = client.post("/users/login", data={
-        "username": "testuser",
-        "password": "password123"
-    })
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
 
-    token = login.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
-
-
-def register_user(email="test@example.com", password="password123"):
-    return client.post(
-        "/users/register",
-        json={"email": email, "password": password}
-    )
-
-def login_user(email="test@example.com", password="password123"):
-    return client.post(
-        "/users/login",
-        data={"username": email, "password": password}
-    )
-
-def get_auth_headers():
-    register_user()
-    response = login_user()
-    token = response.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
 
 def test_register_user():
-    response = register_user("new@example.com", "password123")
+    response = client.post(
+        "/users/register",
+        json={"username": "testuser", "email": "test@example.com", "password": "testpass123"},
+    )
     assert response.status_code == 201
+    data = response.json()
+    assert data["username"] == "testuser"
+    assert data["email"] == "test@example.com"
+    assert "hashed_password" not in data  # Should not expose password
+
 
 def test_login_user():
-    register_user("login@example.com", "password123")
-    response = login_user("login@example.com", "password123")
-    assert response.status_code == 200
-    assert "access_token" in response.json()
+    # Register first
+    client.post(
+        "/users/register",
+        json={"username": "logintest", "email": "login@test.com", "password": "pass123"},
+    )
 
-def test_get_users():
-    headers = get_auth_headers()
-    response = client.get("/users", headers=headers)
+    # Login
+    response = client.post(
+        "/users/login",
+        data={"username": "logintest", "password": "pass123"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
     assert response.status_code == 200
+    data = response.json()
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
 
-def test_delete_user():
-    headers = get_auth_headers()
-    response = client.delete("/users/1", headers=headers)
-    assert response.status_code in (200, 204)
+
+def test_get_current_user():
+    # Register and login
+    client.post(
+        "/users/register",
+        json={"username": "metest", "email": "me@test.com", "password": "pass123"},
+    )
+    login_response = client.post(
+        "/users/login",
+        data={"username": "metest", "password": "pass123"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    token = login_response.json()["access_token"]
+
+    # Get current user
+    response = client.get(
+        "/users/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["username"] == "metest"
+
 
 def test_list_users():
-    headers = create_user_and_login(client)
-    response = client.get("/users/", headers=headers)
-    assert response.status_code == 200
+    # Register and login
+    client.post(
+        "/users/register",
+        json={"username": "listuser", "email": "list@test.com", "password": "pass123"},
+    )
+    login_response = client.post(
+        "/users/login",
+        data={"username": "listuser", "password": "pass123"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    token = login_response.json()["access_token"]
 
+    # List users (requires authentication)
+    response = client.get(
+        "/users/", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 200
+    assert len(response.json()) >= 1
+
+
+def test_delete_user():
+    # Register and login
+    client.post(
+        "/users/register",
+        json={"username": "deletetest", "email": "delete@test.com", "password": "pass123"},
+    )
+    login_response = client.post(
+        "/users/login",
+        data={"username": "deletetest", "password": "pass123"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    token = login_response.json()["access_token"]
+
+    # Get user ID
+    user_response = client.get(
+        "/users/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    user_id = user_response.json()["id"]
+
+    # Delete user
+    response = client.delete(
+        f"/users/{user_id}", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 204

@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from database import Base, engine
 from routers import tasks
-from database import engine, Base
 
 Base.metadata.create_all(bind=engine)
 
@@ -17,14 +18,18 @@ app.add_middleware(
 
 app.include_router(tasks.router, prefix="/tasks", tags=["tasks"])
 
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "task-service"}
+
 
 @app.get("/ready")
 def ready():
     return {"status": "ready", "service": "task-service"}
 
+
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8001)

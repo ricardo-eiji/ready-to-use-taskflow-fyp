@@ -1,11 +1,8 @@
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent))
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from database import Base, engine
 from routers import users
-from database import engine, Base
 
 Base.metadata.create_all(bind=engine)
 
@@ -21,14 +18,18 @@ app.add_middleware(
 
 app.include_router(users.router, prefix="/users", tags=["users"])
 
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "user-service"}
+
 
 @app.get("/ready")
 def ready():
     return {"status": "ready", "service": "user-service"}
 
+
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8002)

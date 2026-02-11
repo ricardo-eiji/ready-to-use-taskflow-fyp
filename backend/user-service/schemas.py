@@ -1,18 +1,21 @@
 from pydantic import BaseModel, EmailStr
-from datetime import datetime
+
 
 class UserCreate(BaseModel):
     username: str
     email: EmailStr
     password: str
 
+
 class UserLogin(BaseModel):  # NEW: Login schema
     username: str
     password: str
 
+
 class UserUpdate(BaseModel):
     username: str | None = None
     email: EmailStr | None = None
+
 
 class UserResponse(BaseModel):
     id: int
@@ -26,6 +29,7 @@ class UserResponse(BaseModel):
 class Token(BaseModel):  # NEW: Token response
     access_token: str
     token_type: str
+
 
 class TokenData(BaseModel):  # NEW: Token payload
     username: str | None = None
