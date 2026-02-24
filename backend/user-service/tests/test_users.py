@@ -3,8 +3,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from main import app
 from database import Base, get_db
+from main import app
 
 TEST_DATABASE_URL = "sqlite:///./test_users.db"
 engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
@@ -83,9 +83,7 @@ def test_get_current_user():
     token = login_response.json()["access_token"]
 
     # Get current user
-    response = client.get(
-        "/users/me", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     data = response.json()
     assert data["username"] == "metest"
@@ -105,9 +103,7 @@ def test_list_users():
     token = login_response.json()["access_token"]
 
     # List users (requires authentication)
-    response = client.get(
-        "/users/", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.get("/users/", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert len(response.json()) >= 1
 
@@ -126,13 +122,9 @@ def test_delete_user():
     token = login_response.json()["access_token"]
 
     # Get user ID
-    user_response = client.get(
-        "/users/me", headers={"Authorization": f"Bearer {token}"}
-    )
+    user_response = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
     user_id = user_response.json()["id"]
 
     # Delete user
-    response = client.delete(
-        f"/users/{user_id}", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.delete(f"/users/{user_id}", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 204
