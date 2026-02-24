@@ -1,21 +1,51 @@
+# ============== Config for docker PostgreSQL ======================= 
+
+# import os
+
+# from sqlalchemy import create_engine
+# from sqlalchemy.ext.declarative import declarative_base
+# from sqlalchemy.orm import sessionmaker
+
+# DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./users.db")
+# # This means:
+# # SQLite will create users.db
+# # Location: inside the container, usually /app/users.db
+
+# engine = create_engine(
+#     DATABASE_URL, connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
+# )
+
+# SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# Base = declarative_base()
+
+
+# def get_db():
+#     db = SessionLocal()
+#     try:
+#         yield db
+#     finally:
+#         db.close()
+
+# ============= Config for Local PostgreSQL ===================
+
 import os
 
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from dotenv import load_dotenv
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./users.db")
-# This means:
-# SQLite will create users.db
-# Location: inside the container, usually /app/users.db
+load_dotenv()  # Load .env file if exists
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tasks.db")
 
 engine = create_engine(
-    DATABASE_URL, connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
+    DATABASE_URL,
+    connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
-
 
 def get_db():
     db = SessionLocal()

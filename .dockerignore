@@ -1,35 +1,46 @@
-# Don't copy these files into Docker images
-# Speeds up builds and reduces image size
-
-# Python cache
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
+*.so
 .Python
-
-# Virtual environments
 venv/
 env/
 ENV/
 
-# Database files (will be created inside container)
+# Database files
 *.db
 *.sqlite
-
-# Git
-.git/
-.gitignore
+*.sqlite3
 
 # IDE
 .vscode/
 .idea/
 *.swp
+*.swo
 
-# Tests (not needed in production)
-tests/
-*.pytest_cache/
+# OS
+.DS_Store
+Thumbs.db
 
-# Documentation
-README.md
-*.md
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Terraform (will add later)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+
+# Secrets - NEVER COMMIT THESE
+*.pem
+*.key
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
