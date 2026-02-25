@@ -1,8 +1,12 @@
-backend\task-service\__pycache__
-backend\task-service\.pytest_cache
-backend\task-service\htmlcov
 
-.pytest_cache\
+
+htmlcov/
+.pytest_cache/
+__pycache__/
+
+# We just need to write the name of the folder!!! (Not the full path)
+
+.coverage*
 
 .env
 .env.local
