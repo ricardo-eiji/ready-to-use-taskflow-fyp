@@ -4,6 +4,8 @@ htmlcov/
 .pytest_cache/
 __pycache__/
 
+./backend/task-service/__pycache__/
+
 # We just need to write the name of the folder!!! (Not the full path)
 
 .coverage*
