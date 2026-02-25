@@ -161,3 +161,18 @@ The `backend\task-service\htmlcov`, `backend\task-service\.pytest_cache`, `backe
 
 - Paths inside .gitignore are relative to the folder where the .gitignore is located
     - So I'll be writing `__pycache__/` but it means `task-management-platform/__pycache__/`
+
+### Next Steps:
+- [x] Understand the new project folder + which files I can delete (Not mandatory to stay)
+- [ ] Modify and re-organize the project folder structure 
+- [ ] Make sure it's working 
+- [ ] Try to understand the logic behind the new "12 factor app" code
+
+
+## ☑️) The commit `commit a3871def0acf0b88160e80fb851d1ba30bf8ad7f` is the one working fine:
+- It's working with the command:
+    - `docker compose -f docker-compose.local.yml up --build -d`
+
+    - Access: http://localhost:8080/ 
+
+    - Then: `docker compose down` (Without the '-v' to now turn down the db)
