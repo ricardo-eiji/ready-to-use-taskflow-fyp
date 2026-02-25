@@ -3,6 +3,8 @@
 # PostgreSQL Local Setup Script
 echo "Setting up local PostgreSQL for Task Management System..."
 
+echo ""
+echo "=========== Check if PostgreSQL is installed =============="
 # Check if PostgreSQL is installed
 if ! command -v psql &> /dev/null; then
     echo "PostgreSQL not found. Installing..."
@@ -10,13 +12,19 @@ if ! command -v psql &> /dev/null; then
     sudo apt install -y postgresql postgresql-contrib
 fi
 
+echo ""
+echo "============= Start PostgreSQL service ================="
 # Start PostgreSQL service
 echo "Starting PostgreSQL service..."
 sudo service postgresql start
 
+echo ""
+echo "============ Check status =================="
 # Check status
 sudo service postgresql status
 
+echo ""
+echo "============ Create database and user =================="
 # Create database and user
 echo "Creating database and user..."
 sudo -u postgres psql << EOF
@@ -39,6 +47,9 @@ GRANT ALL ON SCHEMA public TO taskuser;
 EOF
 
 echo ""
+echo "============ PostgreSQL setup complete =================="
+
+echo ""
 echo "✅ PostgreSQL setup complete!"
 echo ""
 echo "Database: taskmanagement"
@@ -46,4 +57,4 @@ echo "User: taskuser"
 echo "Password: taskpass"
 echo "Connection: postgresql://taskuser:taskpass@localhost:5432/taskmanagement"
 echo ""
-echo "To connect manually: psql -U taskuser -d taskmanagement"
+echo "To connect manually: psql -U taskuser -d taskmanagement -h localhost"

@@ -97,47 +97,126 @@
 
 # =================== New code for the local postgreSQL database ====================
 
-services:
+# services:
 
+#   task-service:
+#     image: task-service-image:latest
+#     build: ./backend/task-service
+#     container_name: task-service
+#     ports:
+#       - "8001:8001"
+#     environment:
+#       - DATABASE_URL=postgresql://taskuser:taskpass@host.docker.internal:5432/taskmanagement
+#     restart: unless-stopped
+#     networks:
+#       - app-network
+
+#   user-service:
+#     image: user-service-image:latest
+#     build: ./backend/user-service
+#     container_name: user-service
+#     ports:
+#       - "8002:8002"
+#     environment:
+#       - DATABASE_URL=postgresql://taskuser:taskpass@host.docker.internal:5432/taskmanagement
+#     restart: unless-stopped
+#     networks:
+#       - app-network
+
+#   frontend:
+#     image: frontend-image:latest
+#     build: ./frontend
+#     container_name: frontend
+#     ports:
+#       - "8080:80"
+#     depends_on:
+#       - task-service
+#       - user-service
+#     restart: unless-stopped
+#     networks:
+#       - app-network
+
+# networks:
+#   app-network:
+#     driver: bridge
+
+# ==================== Claude version (25/Feb/2026) ========================
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    env_file:
+      - .env.docker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Task Service
   task-service:
-    image: task-service-image:latest
-    build: ./backend/task-service
+    build:
+      context: ./backend/task-service
+      dockerfile: Dockerfile
+    image: task-service:latest
     container_name: task-service
+    env_file:
+      - .env.docker
     ports:
       - "8001:8001"
-    environment:
-      - DATABASE_URL=postgresql://taskuser:taskpass@host.docker.internal:5432/taskmanagement
-    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - app-network
+    restart: unless-stopped
 
+  # User Service
   user-service:
-    image: user-service-image:latest
-    build: ./backend/user-service
+    build:
+      context: ./backend/user-service
+      dockerfile: Dockerfile
+    image: user-service:latest
     container_name: user-service
+    env_file:
+      - .env.docker
     ports:
       - "8002:8002"
-    environment:
-      - DATABASE_URL=postgresql://taskuser:taskpass@host.docker.internal:5432/taskmanagement
-    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - app-network
+    restart: unless-stopped
 
+  # Frontend
   frontend:
-    image: frontend-image:latest
-    build: ./frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: frontend:latest
     container_name: frontend
     ports:
       - "8080:80"
     depends_on:
       - task-service
       - user-service
-    restart: unless-stopped
     networks:
       - app-network
+    restart: unless-stopped
 
 networks:
   app-network:
     driver: bridge
 
-  
+volumes:
+  postgres_data:

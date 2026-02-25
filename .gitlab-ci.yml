@@ -1,16 +1,138 @@
 # GitLab CI/CD Pipeline with Code Quality
 
+# stages:
+#   - lint        # Check code quality FIRST
+#   - test        # Run tests
+#   - build       # Build Docker images
+#   - deploy      # Deploy (placeholder)
+
+# variables:
+#   DOCKER_DRIVER: overlay2
+#   DOCKER_TLS_CERTDIR: "/certs"
+
+# # Job 1: Lint Task Service
+# lint-task-service:
+#   stage: lint
+#   image: python:3.10-slim
+#   script:
+#     - cd backend/task-service
+#     - pip install -r requirements.txt
+#     - echo "Running flake8..."
+#     - flake8 .
+#     - echo "Checking black formatting..."
+#     - black --check .
+#     - echo "Checking import sorting..."
+#     - isort --check-only .
+#   only:
+#     - main
+#     - merge_requests
+#   allow_failure: false  # Pipeline fails if linting fails
+
+# # Job 2: Lint User Service
+# lint-user-service:
+#   stage: lint
+#   image: python:3.10-slim
+#   script:
+#     - cd backend/user-service
+#     - pip install -r requirements.txt
+#     - echo "Running flake8..."
+#     - flake8 .
+#     - echo "Checking black formatting..."
+#     - black --check .
+#     - echo "Checking import sorting..."
+#     - isort --check-only .
+#   only:
+#     - main
+#     - merge_requests
+#   allow_failure: false
+
+# # Job 3: Test Task Service with Coverage
+# test-task-service:
+#   stage: test
+#   image: python:3.10-slim
+#   script:
+#     - cd backend/task-service
+#     - pip install -r requirements.txt
+#     - export PYTHONPATH=.
+#     - pytest --cov=. --cov-report=term-missing --cov-report=html
+#     - echo "Coverage report generated"
+#   coverage: '/TOTAL.*\s+(\d+%)$/'
+#   artifacts:
+#     reports:
+#       coverage_report:
+#         coverage_format: cobertura
+#         path: backend/task-service/coverage.xml
+#     paths:
+#       - backend/task-service/htmlcov/
+#     expire_in: 1 week
+#   only:
+#     - main
+#     - merge_requests
+
+# # Job 4: Test User Service with Coverage
+# test-user-service:
+#   stage: test
+#   image: python:3.10-slim
+#   script:
+#     - cd backend/user-service
+#     - pip install -r requirements.txt
+#     - export PYTHONPATH=.
+#     - pytest --cov=. --cov-report=term-missing --cov-report=html
+#     - echo "Coverage report generated"
+#   coverage: '/TOTAL.*\s+(\d+%)$/'
+#   artifacts:
+#     reports:
+#       coverage_report:
+#         coverage_format: cobertura
+#         path: backend/user-service/coverage.xml
+#     paths:
+#       - backend/user-service/htmlcov/
+#     expire_in: 1 week
+#   only:
+#     - main
+#     - merge_requests
+
+# # Job 5: Build Docker Images
+# build-images:
+#   stage: build
+#   image: docker:20.10.16
+#   services:
+#     - docker:20.10.16-dind
+#   before_script:
+#     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+#   script:
+#     - docker build -t $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA ./backend/task-service
+#     - docker build -t $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA ./backend/user-service
+#     - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA ./frontend
+#     - docker push $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
+#     - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
+#     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+#   only:
+#     - main
+
+# # Job 6: Deploy (Placeholder)
+# deploy-staging:
+#   stage: deploy
+#   script:
+#     - echo "Deployment will be added in Phase 4"
+#   only:
+#     - main
+#   when: manual
+
+  # ===================== Claude version (25/Feb/2026) ================================
+
+  # GitLab CI/CD Pipeline
 stages:
-  - lint        # Check code quality FIRST
-  - test        # Run tests
-  - build       # Build Docker images
-  - deploy      # Deploy (placeholder)
+  - lint
+  - test
+  - build
+  - deploy
 
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
 
-# Job 1: Lint Task Service
+# Lint Task Service
 lint-task-service:
   stage: lint
   image: python:3.10-slim
@@ -25,10 +147,11 @@ lint-task-service:
     - isort --check-only .
   only:
     - main
+    - /^feature\/.*/
     - merge_requests
-  allow_failure: false  # Pipeline fails if linting fails
+  allow_failure: false
 
-# Job 2: Lint User Service
+# Lint User Service
 lint-user-service:
   stage: lint
   image: python:3.10-slim
@@ -43,10 +166,11 @@ lint-user-service:
     - isort --check-only .
   only:
     - main
+    - /^feature\/.*/
     - merge_requests
   allow_failure: false
 
-# Job 3: Test Task Service with Coverage
+# Test Task Service
 test-task-service:
   stage: test
   image: python:3.10-slim
@@ -54,8 +178,7 @@ test-task-service:
     - cd backend/task-service
     - pip install -r requirements.txt
     - export PYTHONPATH=.
-    - pytest --cov=. --cov-report=term-missing --cov-report=html
-    - echo "Coverage report generated"
+    - pytest --cov=. --cov-report=term-missing --cov-report=html --cov-report=xml
   coverage: '/TOTAL.*\s+(\d+%)$/'
   artifacts:
     reports:
@@ -67,9 +190,10 @@ test-task-service:
     expire_in: 1 week
   only:
     - main
+    - /^feature\/.*/
     - merge_requests
 
-# Job 4: Test User Service with Coverage
+# Test User Service
 test-user-service:
   stage: test
   image: python:3.10-slim
@@ -77,8 +201,7 @@ test-user-service:
     - cd backend/user-service
     - pip install -r requirements.txt
     - export PYTHONPATH=.
-    - pytest --cov=. --cov-report=term-missing --cov-report=html
-    - echo "Coverage report generated"
+    - pytest --cov=. --cov-report=term-missing --cov-report=html --cov-report=xml
   coverage: '/TOTAL.*\s+(\d+%)$/'
   artifacts:
     reports:
@@ -90,9 +213,10 @@ test-user-service:
     expire_in: 1 week
   only:
     - main
+    - /^feature\/.*/
     - merge_requests
 
-# Job 5: Build Docker Images
+# Build Docker Images
 build-images:
   stage: build
   image: docker:20.10.16
@@ -101,20 +225,36 @@ build-images:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
+    # Build images
     - docker build -t $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA ./backend/task-service
     - docker build -t $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA ./backend/user-service
     - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA ./frontend
+    
+    # Tag as latest
+    - docker tag $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/task-service:latest
+    - docker tag $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/user-service:latest
+    - docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/frontend:latest
+    
+    # Push all tags
     - docker push $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/task-service:latest
+    - docker push $CI_REGISTRY_IMAGE/user-service:latest
+    - docker push $CI_REGISTRY_IMAGE/frontend:latest
   only:
     - main
+    - /^feature\/.*/
 
-# Job 6: Deploy (Placeholder)
+# Deploy Staging
 deploy-staging:
   stage: deploy
   script:
-    - echo "Deployment will be added in Phase 4"
+    - echo "Deployment to AWS EKS will be added in Phase 4"
+    - echo "Images available at:"
+    - echo "  - $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA"
+    - echo "  - $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA"
+    - echo "  - $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA"
   only:
     - main
   when: manual

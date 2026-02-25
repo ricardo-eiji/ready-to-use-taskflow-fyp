@@ -1,3 +1,52 @@
+# # Python
+# __pycache__/
+# *.py[cod]
+# *$py.class
+# *.so
+# .Python
+# venv/
+# env/
+# ENV/
+
+# # Database files
+# *.db
+# *.sqlite
+# *.sqlite3
+
+# # IDE
+# .vscode/
+# .idea/
+# *.swp
+# *.swo
+
+# # OS
+# .DS_Store
+# Thumbs.db
+
+# # Testing
+# .pytest_cache/
+# .coverage
+# htmlcov/
+# coverage.xml
+
+# # Terraform (will add later)
+# *.tfstate
+# *.tfstate.*
+# .terraform/
+# *.tfvars
+
+# # Secrets - NEVER COMMIT THESE
+# *.pem
+# *.key
+# .env
+# .env.local
+# .env.*.local
+
+# # Logs
+# *.log
+
+# ============= Claude version (25/Feb/2026) ==========================
+
 # Python
 __pycache__/
 *.py[cod]
@@ -29,18 +78,22 @@ Thumbs.db
 htmlcov/
 coverage.xml
 
-# Terraform (will add later)
+# Terraform
 *.tfstate
 *.tfstate.*
 .terraform/
 *.tfvars
 
-# Secrets - NEVER COMMIT THESE
-*.pem
-*.key
+# Environment files - NEVER COMMIT
 .env
 .env.local
-.env.*.local
+.env.docker
+.env.production
+*.pem
+*.key
 
 # Logs
 *.log
+
+# Docker
+.dockerignore
