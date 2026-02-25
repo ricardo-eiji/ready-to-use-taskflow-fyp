@@ -2,12 +2,15 @@ backend\task-service\__pycache__
 backend\task-service\.pytest_cache
 backend\task-service\htmlcov
 
+.pytest_cache\
+
 .env
 .env.local
 .env.docker
 
 *.db
 # The database is "database.py"
+# Will ignore all .db files anywhere in the repository, including subfolders.
 
 .DS_Store
 
