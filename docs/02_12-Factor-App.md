@@ -162,6 +162,15 @@ The `backend\task-service\htmlcov`, `backend\task-service\.pytest_cache`, `backe
 - Paths inside .gitignore are relative to the folder where the .gitignore is located
     - So I'll be writing `__pycache__/` but it means `task-management-platform/__pycache__/`
 
+- Why the `__pycache__/` was not getting removed from gitlab repository?
+    - Because it was already saved there
+    - I needed to use:
+        - `git rm -r --cached backend/task-service/__pycache__`
+        - `git rm -r --cached .`
+        - `git add .`
+        - `git commit -m "chore: apply gitignore rules"`
+        - `git push`
+
 ### Next Steps:
 - [x] Understand the new project folder + which files I can delete (Not mandatory to stay)
 - [ ] Modify and re-organize the project folder structure 
