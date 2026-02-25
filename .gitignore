@@ -1,0 +1,14 @@
+backend\task-service\__pycache__
+backend\task-service\.pytest_cache
+backend\task-service\htmlcov
+
+.env
+.env.local
+.env.docker
+
+*.db
+# The database is "database.py"
+
+.DS_Store
+
+.vscode/
