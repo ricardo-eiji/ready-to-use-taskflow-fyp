@@ -185,3 +185,20 @@ The `backend\task-service\htmlcov`, `backend\task-service\.pytest_cache`, `backe
     - Access: http://localhost:8080/ 
 
     - Then: `docker compose down` (Without the '-v' to now turn down the db)
+
+
+## RoadMap:
+- [x] Phase 1-2: Microservice + Docker + Basic CI/CD
+- [ ] Phase 3: Code Quality (linting, testing, coverage)
+- [ ] Phase 4: AWS infrastructure (Terraform, EKS, RDS)
+- [ ] Phase 5: Kubernetes Deployment
+- [ ] Phase 6: Full CI/CD with Auto-Deploy
+- [ ] Phase 7: Monitoring & Observability
+- [ ] Phase 8: Security & Best Practices
+
+## Goals + Idea:
+- I want to create a microservice that follows what professionals normally do in real life, like the idea of "Not hardcoded" and "code is fixed and won’t be modified in different environments" (Because the idea is to create the application locally with local db and then move the application to cloud, k8s, prod, etc.)
+
+- But I'm a beginner and All the code I'm doing is the AI that is creating 
+
+- How can I learn how the code works? related to microservices, the connections, environments, etc.

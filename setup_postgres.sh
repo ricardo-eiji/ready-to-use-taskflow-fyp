@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# This shell script: installs and configures PostgreSQL on WSL
+# Check: sudo service postgresql status
+# Start: sudo service postgresql start
+# Acess the database: psql -U taskuser -d taskmanagement -h localhost (Pass: taskpass)
+
+
 # PostgreSQL Local Setup Script
 echo "Setting up local PostgreSQL for Task Management System..."
 

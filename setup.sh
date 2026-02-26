@@ -3,6 +3,8 @@
 # Setup script for Task Management System
 # This file creates '.env.docker' and '.env.local' files
 
+# Basically: creates .env files from template
+
 echo "Task Management System - Setup"
 echo "==============================="
 echo ""
