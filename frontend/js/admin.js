@@ -14,9 +14,10 @@ function checkAuth() {
 
 // Get auth headers
 function getAuthHeaders() {
+    const token = localStorage.getItem('authToken');
     return {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
+        'Authorization': `Bearer ${token}`
     };
 }
 

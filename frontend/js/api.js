@@ -1,10 +1,9 @@
 // API Layer - All backend communication
-
 let authToken = localStorage.getItem('authToken');
 
 function getAuthHeaders() {
     return authToken
-        ? { 
+        ? {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${authToken}`
           }
@@ -29,18 +28,18 @@ const API = {
                 body: JSON.stringify({ username, email, password })
             });
         },
-        
+
         async login(username, password) {
             const formData = new URLSearchParams();
             formData.append('username', username);
             formData.append('password', password);
-            
+
             const response = await fetch(`${CONFIG.USER_API}/users/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: formData
             });
-            
+
             if (response.ok) {
                 const data = await response.json();
                 authToken = data.access_token;
@@ -48,13 +47,13 @@ const API = {
             }
             return response;
         },
-        
+
         logout() {
             authToken = null;
             localStorage.removeItem('authToken');
         }
     },
-    
+
     users: {
         async getAll() {
             const response = await fetch(`${CONFIG.USER_API}/users/`, {
@@ -63,7 +62,7 @@ const API = {
             await handleResponse(response);
             return response.json();
         },
-        
+
         async delete(userId) {
             const response = await fetch(`${CONFIG.USER_API}/users/${userId}`, {
                 method: 'DELETE',
@@ -72,25 +71,31 @@ const API = {
             return handleResponse(response);
         }
     },
-    
+
     tasks: {
-        async getUserTasks(userId) {
-            const response = await fetch(`${CONFIG.TASK_API}/tasks/user/${userId}`, {
-                headers: getAuthHeaders()
-            });
+        async getUserTasks(userId, categoryId = null) {
+            const url = categoryId
+                ? `${CONFIG.TASK_API}/tasks/user/${userId}?category_id=${categoryId}`
+                : `${CONFIG.TASK_API}/tasks/user/${userId}`;
+            const response = await fetch(url, { headers: getAuthHeaders() });
             await handleResponse(response);
             return response.json();
         },
-        
-        async create(userId, title) {
+
+        async create(userId, title, categoryId = null) {
             const response = await fetch(`${CONFIG.TASK_API}/tasks/`, {
                 method: 'POST',
                 headers: getAuthHeaders(),
-                body: JSON.stringify({ user_id: userId, title, completed: false })
+                body: JSON.stringify({
+                    user_id: userId,
+                    title,
+                    completed: false,
+                    category_id: categoryId
+                })
             });
             return handleResponse(response);
         },
-        
+
         async update(taskId, data) {
             const response = await fetch(`${CONFIG.TASK_API}/tasks/${taskId}`, {
                 method: 'PUT',
@@ -99,9 +104,45 @@ const API = {
             });
             return handleResponse(response);
         },
-        
+
+        async reorder(userId, taskIds) {
+            const response = await fetch(`${CONFIG.TASK_API}/tasks/reorder/${userId}`, {
+                method: 'PUT',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(taskIds)
+            });
+            return handleResponse(response);
+        },
+
         async delete(taskId) {
             const response = await fetch(`${CONFIG.TASK_API}/tasks/${taskId}`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+            return handleResponse(response);
+        }
+    },
+
+    categories: {
+        async getUserCategories(userId) {
+            const response = await fetch(`${CONFIG.TASK_API}/categories/user/${userId}`, {
+                headers: getAuthHeaders()
+            });
+            await handleResponse(response);
+            return response.json();
+        },
+
+        async create(userId, name, color) {
+            const response = await fetch(`${CONFIG.TASK_API}/categories/`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ user_id: userId, name, color })
+            });
+            return handleResponse(response);
+        },
+
+        async delete(categoryId) {
+            const response = await fetch(`${CONFIG.TASK_API}/categories/${categoryId}`, {
                 method: 'DELETE',
                 headers: getAuthHeaders()
             });

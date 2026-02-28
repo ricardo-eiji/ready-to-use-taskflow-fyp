@@ -72,7 +72,7 @@ async function handleCreateTask() {
     if (!title) return;
     
     try {
-        await API.tasks.create(UI.state.currentUserId, title);
+        await API.tasks.create(UI.state.currentUserId, title, UI.state.currentCategoryId);
         input.value = '';
         UI.loadTasks();
     } catch (error) {
@@ -90,8 +90,6 @@ async function handleToggleTask(taskId, completed) {
 }
 
 async function handleDeleteTask(taskId) {
-    if (!confirm('Delete this task?')) return;
-    
     try {
         await API.tasks.delete(taskId);
         UI.loadTasks();
@@ -144,11 +142,54 @@ function initializeEventListeners() {
     });
     
     document.getElementById('taskList').addEventListener('click', (e) => {
-        if (e.target.dataset.deleteId) {
-            e.preventDefault();
-            const taskId = parseInt(e.target.dataset.deleteId);
-            handleDeleteTask(taskId);
-        }
+    const deleteBtn = e.target.closest('[data-delete-id]');
+    if (deleteBtn) {
+        e.preventDefault();
+        const taskId = parseInt(deleteBtn.dataset.deleteId);
+        handleDeleteTask(taskId);
+    }
+    });
+
+    document.getElementById('taskList').addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-id]');
+    if (editBtn) {
+        const taskId = parseInt(editBtn.dataset.editId);
+        const currentTitle = editBtn.dataset.editTitle;
+        const titleSpan = editBtn.closest('.task-item').querySelector('.task-title');
+
+        // Replace span with input
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentTitle;
+        input.className = 'task-edit-input';
+        titleSpan.replaceWith(input);
+
+        // Disable drag on parent while editing
+        const taskItem = editBtn.closest('.task-item');
+        taskItem.setAttribute('draggable', 'false');
+
+        input.focus();
+
+        editBtn.style.display = 'none';
+
+        const save = async () => {
+            taskItem.setAttribute('draggable', 'true');
+            const newTitle = input.value.trim();
+            if (newTitle && newTitle !== currentTitle) {
+                await API.tasks.update(taskId, { title: newTitle });
+            }
+            UI.loadTasks();
+        };
+
+        input.addEventListener('blur', save);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') input.blur();
+            if (e.key === 'Escape') {
+                input.removeEventListener('blur', save);
+                UI.loadTasks();
+            }
+        });
+    }
     });
 }
 
