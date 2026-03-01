@@ -257,7 +257,6 @@ button {
    ============================================ */
 
 #appPage {
-    display: flex !important;
     min-height: 100vh;
 }
 
