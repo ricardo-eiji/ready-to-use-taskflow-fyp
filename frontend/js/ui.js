@@ -311,10 +311,19 @@ const UI = {
                 ].join('');
 
                 const rect = btn.getBoundingClientRect();
+                const dropdownHeight = 200; // estimated max height
+                const spaceBelow = window.innerHeight - rect.bottom;
+
                 dropdown.style.position = 'fixed';
-                dropdown.style.top = `${rect.bottom + 4}px`;
                 dropdown.style.left = `${rect.left}px`;
                 dropdown.style.zIndex = '9999';
+
+                if (spaceBelow < dropdownHeight) {
+                    // not enough space below — open upward
+                    dropdown.style.bottom = `${window.innerHeight - rect.top + 4}px`;
+                } else {
+                    dropdown.style.top = `${rect.bottom + 4}px`;
+                }
 
                 document.body.appendChild(dropdown);
 
