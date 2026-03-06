@@ -73,7 +73,7 @@ const API = {
     },
 
     tasks: {
-        async getUserTasks(userId, categoryId = null) {
+        async getUserTasks(userId, categoryId = null) { // code responsible for sending data to @router.post("/") -> routers/tasks.py
             const url = categoryId
                 ? `${CONFIG.TASK_API}/tasks/user/${userId}?category_id=${categoryId}`
                 : `${CONFIG.TASK_API}/tasks/user/${userId}`;
@@ -83,7 +83,7 @@ const API = {
         },
 
         async create(userId, title, categoryId = null) {
-            const response = await fetch(`${CONFIG.TASK_API}/tasks/`, {
+            const response = await fetch(`${CONFIG.TASK_API}/tasks/`, { // This below is what (def create_task(task: TaskCreate, ...) expects 
                 method: 'POST',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({
@@ -147,6 +147,15 @@ const API = {
                 headers: getAuthHeaders()
             });
             return handleResponse(response);
+        },
+
+        async update(categoryId, name, color) {
+        const response = await fetch(`${CONFIG.TASK_API}/categories/${categoryId}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ name, color })
+        });
+        return handleResponse(response);
         }
     }
 };

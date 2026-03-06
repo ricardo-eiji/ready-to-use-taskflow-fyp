@@ -8,8 +8,8 @@ from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 router = APIRouter()
 
 
-@router.post("/", response_model=TaskResponse, status_code=201)
-def create_task(task: TaskCreate, db: Session = Depends(get_db)):
+@router.post("/", response_model=TaskResponse, status_code=201) # This handle the request from the Users (Receive the request and activate the def below)
+def create_task(task: TaskCreate, db: Session = Depends(get_db)): # This is the backend and what expects from frontend (api.js)
     # Set position to end of list
     max_pos = db.query(Task).filter(Task.user_id == task.user_id).count()
     db_task = Task(
@@ -56,7 +56,7 @@ def update_task(task_id: int, task_update: TaskUpdate, db: Session = Depends(get
         task.completed = task_update.completed
     if task_update.position is not None:
         task.position = task_update.position
-    if task_update.category_id is not None:
+    if 'category_id' in task_update.model_fields_set:
         task.category_id = task_update.category_id
     db.commit()
     db.refresh(task)

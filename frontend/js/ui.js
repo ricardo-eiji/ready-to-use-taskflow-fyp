@@ -73,6 +73,8 @@ const UI = {
         }
     },
 
+    // ── Category Tabs ──────────────────────────────────────
+
     renderCategoryTabs() {
         const container = document.getElementById('categoryTabs');
         if (!container) return;
@@ -86,7 +88,8 @@ const UI = {
                     data-cat-id="${cat.id}" style="--cat-color: ${cat.color}">
                     <span class="cat-dot" style="background:${cat.color}"></span>
                     ${cat.name}
-                    <span class="cat-delete" data-delete-cat="${cat.id}">×</span>
+                    <span class="cat-edit-btn" data-edit-cat="${cat.id}" title="Edit category">✎</span>
+                    <span class="cat-delete" data-delete-cat="${cat.id}" title="Delete category">×</span>
                 </button>
             `)
         ].join('');
@@ -96,6 +99,7 @@ const UI = {
         container.querySelectorAll('.cat-tab[data-cat-id]').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 if (e.target.classList.contains('cat-delete')) return;
+                if (e.target.classList.contains('cat-edit-btn')) return;
                 const id = btn.dataset.catId;
                 this.state.currentCategoryId = id === 'all' ? null : parseInt(id);
                 this.loadTasks();
@@ -113,12 +117,31 @@ const UI = {
             });
         });
 
+        container.querySelectorAll('.cat-edit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const catId = parseInt(btn.dataset.editCat);
+                const cat = this.state.categories.find(c => c.id === catId);
+                if (cat) this.showEditCategoryModal(cat);
+            });
+        });
+
         document.getElementById('addCategoryBtn').addEventListener('click', () => {
             this.showAddCategoryModal();
         });
     },
 
+    // ── Category Modals ────────────────────────────────────
+
     showAddCategoryModal() {
+        this._showCategoryModal({ id: null, name: '', color: '#6ee7b7' }, false);
+    },
+
+    showEditCategoryModal(cat) {
+        this._showCategoryModal(cat, true);
+    },
+
+    _showCategoryModal(cat, isEdit) {
         const existing = document.getElementById('addCatModal');
         if (existing) existing.remove();
 
@@ -130,28 +153,33 @@ const UI = {
         modal.innerHTML = `
             <div class="modal-content" style="max-width:380px;">
                 <div class="modal-header">
-                    <h2>New Category</h2>
+                    <h2>${isEdit ? 'Edit Category' : 'New Category'}</h2>
                     <button class="close-btn" id="closeCatModal">✕</button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
                         <label>Name</label>
-                        <input type="text" id="catNameInput" placeholder="e.g. School, Work..." />
+                        <input type="text" id="catNameInput" placeholder="e.g. School, Work..." value="${isEdit ? cat.name : ''}" />
                     </div>
                     <div class="form-group">
                         <label>Color</label>
                         <div class="color-picker">
-                            ${colors.map((c, i) => `<button class="color-swatch ${i === 0 ? 'selected' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}
+                            ${colors.map(c => `
+                                <button class="color-swatch ${c === cat.color ? 'selected' : ''}"
+                                    data-color="${c}" style="background:${c}"></button>
+                            `).join('')}
                         </div>
                     </div>
-                    <button class="btn-primary" id="saveCatBtn" style="margin-top:8px;"><span>Create Category</span></button>
+                    <button class="btn-primary" id="saveCatBtn" style="margin-top:8px;">
+                        <span>${isEdit ? 'Save Changes' : 'Create Category'}</span>
+                    </button>
                 </div>
             </div>
         `;
 
         document.body.appendChild(modal);
 
-        let selectedColor = colors[0];
+        let selectedColor = cat.color || colors[0];
 
         modal.querySelectorAll('.color-swatch').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -167,13 +195,19 @@ const UI = {
         document.getElementById('saveCatBtn').addEventListener('click', async () => {
             const name = document.getElementById('catNameInput').value.trim();
             if (!name) return;
-            await API.categories.create(this.state.currentUserId, name, selectedColor);
+            if (isEdit) {
+                await API.categories.update(cat.id, name, selectedColor);
+            } else {
+                await API.categories.create(this.state.currentUserId, name, selectedColor);
+            }
             modal.remove();
             this.loadTasks();
         });
 
         document.getElementById('catNameInput').focus();
     },
+
+    // ── Task Rendering ─────────────────────────────────────
 
     renderTasks() {
         const tasks = this.state.tasks;
@@ -199,6 +233,17 @@ const UI = {
             const catBadge = cat
                 ? `<span class="task-cat-badge" style="background:${cat.color}20;color:${cat.color};border:1px solid ${cat.color}40">${cat.name}</span>`
                 : '';
+
+            const catBtn = `
+                <button type="button" class="btn-assign-cat" data-assign-task="${task.id}"
+                    data-current-cat="${task.category_id || ''}" title="Assign category">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                        <line x1="7" y1="7" x2="7.01" y2="7"/>
+                    </svg>
+                </button>
+            `;
+
             return `
                 <li class="task-item ${task.completed ? 'completed' : ''}"
                     draggable="true" data-index="${index}" data-task-id="${task.id}">
@@ -213,12 +258,13 @@ const UI = {
                         ${task.completed ? 'checked' : ''}
                         data-task-id="${task.id}" data-completed="${task.completed}" />
                     <span class="task-title" data-task-id="${task.id}">${task.title}</span>
-                    <button type="button" class="btn-edit" data-edit-id="${task.id}" data-edit-title="${task.title}" title="Edit">
+                    <button type="button" class="btn-edit" data-edit-id="${task.id}" data-edit-title="${task.title}" title="Edit title">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                         </svg>
                     </button>
+                    ${catBtn}
                     ${catBadge}
                     <span class="task-id">#${task.id}</span>
                     <button type="button" class="btn-delete" data-delete-id="${task.id}" title="Delete">
@@ -232,65 +278,100 @@ const UI = {
         }).join('');
 
         this.initDragAndDrop();
+        this.initCategoryAssign();
     },
 
+    // ── Assign Category to Existing Task ──────────────────
+
+    initCategoryAssign() {
+        const taskList = document.getElementById('taskList');
+
+        taskList.querySelectorAll('.btn-assign-cat').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.cat-dropdown').forEach(d => d.remove());
+
+                const taskId = parseInt(btn.dataset.assignTask);
+                const currentCatId = btn.dataset.currentCat ? parseInt(btn.dataset.currentCat) : null;
+
+                const dropdown = document.createElement('div');
+                dropdown.className = 'cat-dropdown';
+
+                dropdown.innerHTML = [
+                    `<div class="cat-option ${!currentCatId ? 'selected' : ''}" data-cat-val="">
+                        <span class="cat-dot" style="background:var(--text-muted)"></span>
+                        No category
+                    </div>`,
+                    ...this.state.categories.map(cat => `
+                        <div class="cat-option ${currentCatId === cat.id ? 'selected' : ''}" data-cat-val="${cat.id}">
+                            <span class="cat-dot" style="background:${cat.color}"></span>
+                            ${cat.name}
+                        </div>
+                    `)
+                ].join('');
+
+                const rect = btn.getBoundingClientRect();
+                dropdown.style.position = 'fixed';
+                dropdown.style.top = `${rect.bottom + 4}px`;
+                dropdown.style.left = `${rect.left}px`;
+                dropdown.style.zIndex = '9999';
+
+                document.body.appendChild(dropdown);
+
+                dropdown.querySelectorAll('.cat-option').forEach(opt => {
+                    opt.addEventListener('click', async () => {
+                        const val = opt.dataset.catVal;
+                        const newCatId = val === '' ? null : parseInt(val);
+                        await API.tasks.update(taskId, { category_id: newCatId });
+                        dropdown.remove();
+                        this.loadTasks();
+                    });
+                });
+
+                setTimeout(() => {
+                    document.addEventListener('click', () => dropdown.remove(), { once: true });
+                }, 0);
+            });
+        });
+    },
+
+    // ── Drag and Drop ──────────────────────────────────────
+
     initDragAndDrop() {
-    const taskList = document.getElementById('taskList');
-    const items = taskList.querySelectorAll('.task-item');
+        const taskList = document.getElementById('taskList');
+        const items = taskList.querySelectorAll('.task-item');
 
-    items.forEach(item => {
-        item.addEventListener('dragstart', (e) => {
-            this.state.dragSrcIndex = parseInt(item.dataset.index);
-            item.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
+        items.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                this.state.dragSrcIndex = parseInt(item.dataset.index);
+                item.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            item.addEventListener('dragend', () => {
+                item.classList.remove('dragging');
+                taskList.querySelectorAll('.task-item').forEach(i => i.classList.remove('drag-over'));
+            });
+
+            item.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                taskList.querySelectorAll('.task-item').forEach(i => i.classList.remove('drag-over'));
+                item.classList.add('drag-over');
+            });
+
+            item.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                const destIndex = parseInt(item.dataset.index);
+                if (this.state.dragSrcIndex === destIndex) return;
+
+                const tasks = [...this.state.tasks];
+                const [moved] = tasks.splice(this.state.dragSrcIndex, 1);
+                tasks.splice(destIndex, 0, moved);
+                this.state.tasks = tasks;
+                this.renderTasks();
+
+                await API.tasks.reorder(this.state.currentUserId, tasks.map(t => t.id));
+            });
         });
-
-        item.addEventListener('dragend', () => {
-            item.classList.remove('dragging');
-            taskList.querySelectorAll('.task-item').forEach(i => i.classList.remove('drag-over'));
-        });
-
-        item.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            taskList.querySelectorAll('.task-item').forEach(i => i.classList.remove('drag-over'));
-            item.classList.add('drag-over');
-        });
-
-        item.addEventListener('drop', async (e) => {
-            e.preventDefault();
-            const destIndex = parseInt(item.dataset.index);
-            if (this.state.dragSrcIndex === destIndex) return;
-
-            const tasks = [...this.state.tasks];
-            const [moved] = tasks.splice(this.state.dragSrcIndex, 1);
-            tasks.splice(destIndex, 0, moved);
-            this.state.tasks = tasks;
-            this.renderTasks();
-
-            await API.tasks.reorder(this.state.currentUserId, tasks.map(t => t.id));
-        });
-    });
-
-    // // Inline edit on blur
-    // taskList.querySelectorAll('.task-title[contenteditable]').forEach(el => {
-    //     el.addEventListener('keydown', (e) => {
-    //         if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
-    //         if (e.key === 'Escape') {
-    //             el.textContent = el.dataset.original;
-    //             el.blur();
-    //         }
-    //     });
-    //     el.addEventListener('blur', async () => {
-    //         const newTitle = el.textContent.trim();
-    //         const original = el.dataset.original;
-    //         if (!newTitle || newTitle === original) {
-    //             el.textContent = original;
-    //             return;
-    //         }
-    //         const taskId = parseInt(el.dataset.taskId);
-    //         await API.tasks.update(taskId, { title: newTitle });
-    //         el.dataset.original = newTitle;
-    //     });
-    // });
-}
+    }
 };

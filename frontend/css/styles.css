@@ -1207,6 +1207,11 @@ button {
     align-items: center;
     justify-content: center;
     transition: all 0.15s;
+    opacity: 0;
+}
+
+.task-item:hover .btn-edit {
+    opacity: 1;
 }
 
 .btn-edit:hover {
@@ -1224,4 +1229,76 @@ button {
     font-family: var(--font-body);
     font-size: 15px;
     outline: none;
+}
+
+/* ── Category assign dropdown ── */
+.cat-dropdown {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    min-width: 160px;
+    box-shadow: var(--shadow-md);
+}
+
+.cat-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.cat-option:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.cat-option.selected {
+    color: var(--accent);
+    background: var(--accent-dim);
+}
+
+.btn-assign-cat {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    opacity: 0;
+}
+
+.task-item:hover .btn-assign-cat {
+    opacity: 1;
+}
+
+.btn-assign-cat:hover {
+    background: var(--accent-dim);
+    color: var(--accent);
+}
+
+/* ── Category edit button on tab ── */
+.cat-edit-btn {
+    margin-left: 2px;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 0 2px;
+    border-radius: 3px;
+    transition: color 0.15s;
+    opacity: 0;
+}
+
+.cat-tab:hover .cat-edit-btn {
+    opacity: 1;
+}
+
+.cat-edit-btn:hover {
+    color: var(--accent);
 }
