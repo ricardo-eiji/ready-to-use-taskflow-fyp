@@ -1010,39 +1010,108 @@ button {
 }
 
 /* ============================================
-   RESPONSIVE
+   RESPONSIVE — MOBILE
    ============================================ */
 
 @media (max-width: 768px) {
+
+    /* Hide sidebar completely on mobile */
     .sidebar {
-        width: 100%;
-        min-height: auto;
-        position: relative;
-        flex-direction: row;
-        padding: 12px 16px;
-        align-items: center;
+        display: none;
     }
 
-    .sidebar-nav {
-        flex-direction: row;
-        flex: 1;
-        margin: 0 16px;
-    }
-
-    .sidebar-brand { margin-bottom: 0; }
-    .user-meta, .user-role { display: none; }
-
+    /* Full width main content */
     .main-content {
         margin-left: 0;
         max-width: 100%;
-        padding: 24px 16px;
+        padding: 16px;
     }
 
+    /* Smaller page title */
+    .page-title {
+        font-size: 24px;
+    }
+
+    /* Stack task input vertically */
+    .task-input-card {
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+    }
+
+    #addTaskBtn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Task items — tighter on mobile */
+    .task-item {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .task-id {
+        display: none;
+    }
+
+    /* Category tabs scroll horizontally */
+    .category-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+    }
+
+    .cat-tab {
+        flex-shrink: 0;
+    }
+
+    /* Stats grid — 2 columns on mobile */
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    /* Mobile bottom nav bar */
+    .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border);
+        padding: 10px 0;
+        z-index: 200;
+    }
+
+    .mobile-nav a {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 11px;
+        font-family: var(--font-mono);
+    }
+
+    .mobile-nav a.active {
+        color: var(--accent);
+    }
+
+    /* Add padding so content doesn't hide behind bottom nav */
+    .main-content {
+        padding-bottom: 80px;
+    }
 }
 
+/* Hide mobile nav on desktop */
+@media (min-width: 769px) {
+    .mobile-nav {
+        display: none;
+    }
+}
 /* ============================================
    CATEGORY TABS
    ============================================ */

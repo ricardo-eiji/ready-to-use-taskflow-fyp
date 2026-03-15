@@ -1,36 +1,23 @@
-
-
-htmlcov/
-.pytest_cache/
-__pycache__/
-
-./backend/task-service/__pycache__/
-
-# We just need to write the name of the folder!!! (Not the full path)
-
-.coverage*
-
-.env
-.env.local
-.env.docker
-
-*.db
-# The database is "database.py"
-# Will ignore all .db files anywhere in the repository, including subfolders.
-
-.DS_Store
-
-.vscode/
-
-# =======================
-
-cat > .gitignore << 'EOF'
+# Python
 __pycache__/
 *.pyc
 *.db
+.coverage
+.coverage*
+htmlcov/
+.pytest_cache/
+
+# Environment files
 .env
 .env.local
 .env.docker
-htmlcov/
-.coverage
-EOF
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+terraform.tfvars
+
+# OS
+.DS_Store
+.vscode/

@@ -112,7 +112,16 @@ function initializeEventListeners() {
         UI.showLogin();
     });
     document.getElementById('logoutBtn').addEventListener('click', handleLogout);
-    
+
+    // Mobile logout
+    const mobileLogout = document.getElementById('mobileLogout');
+    if (mobileLogout) {
+        mobileLogout.addEventListener('click', (e) => {
+            e.preventDefault();
+            handleLogout();
+        });
+    }
+        
     // Enter key for login
     document.getElementById('loginPassword').addEventListener('keypress', (e) => {
         if (e.key === 'Enter') handleLogin();
