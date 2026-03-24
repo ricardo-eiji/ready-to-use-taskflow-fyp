@@ -908,8 +908,12 @@ button {
     border-radius: var(--radius-lg);
     width: 100%;
     max-width: 540px;
+    max-height: 90vh;
     box-shadow: var(--shadow-md);
     animation: fadeUp 0.2s ease forwards;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .modal-large {
@@ -952,6 +956,8 @@ button {
 
 .modal-body {
     padding: 24px;
+    overflow-y: auto;
+    flex: 1;
 }
 
 .user-info p {

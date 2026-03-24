@@ -204,6 +204,8 @@ button:hover {
     justify-content: center;
     align-items: center;
     z-index: 1000;
+    padding: 16px;
+    box-sizing: border-box;
 }
 
 .modal.active {
@@ -215,8 +217,10 @@ button:hover {
     border-radius: 8px;
     width: 90%;
     max-width: 500px;
-    max-height: 80vh;
-    overflow-y: auto;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .modal-large {
@@ -231,8 +235,8 @@ button:hover {
     align-items: center;
 }
 
-.modal-header h2 {
-    color: #333;
+.modal-header {
+    flex-shrink: 0;
 }
 
 .close-btn {
@@ -251,7 +255,9 @@ button:hover {
 }
 
 .modal-body {
-    padding: 30px;
+    overflow-y: auto;
+    flex: 1;
+    padding: 20px 30px;
 }
 
 .user-info {
