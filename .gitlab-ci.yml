@@ -12,6 +12,9 @@ variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
 
+
+# ======================== TESTS ========================
+
 # Lint Task Service
 lint-task-service:
   stage: lint
@@ -97,6 +100,8 @@ test-user-service:
     - /^feature\/.*/
     - merge_requests
   allow_failure: true
+
+  # ======================== BUILD ========================
 
 # Build Docker Images
 build-images:

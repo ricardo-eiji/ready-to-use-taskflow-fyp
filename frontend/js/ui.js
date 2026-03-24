@@ -6,6 +6,8 @@ const UI = {
         categories: [],
         tasks: [],
         dragSrcIndex: null,
+        touchClone: null,      
+        touchDestIndex: null,  
     },
 
     showAuthPage() {
@@ -351,6 +353,7 @@ const UI = {
         const items = taskList.querySelectorAll('.task-item');
 
         items.forEach(item => {
+            // ── Mouse (desktop) ──
             item.addEventListener('dragstart', (e) => {
                 this.state.dragSrcIndex = parseInt(item.dataset.index);
                 item.classList.add('dragging');
@@ -372,15 +375,75 @@ const UI = {
                 e.preventDefault();
                 const destIndex = parseInt(item.dataset.index);
                 if (this.state.dragSrcIndex === destIndex) return;
-
                 const tasks = [...this.state.tasks];
                 const [moved] = tasks.splice(this.state.dragSrcIndex, 1);
                 tasks.splice(destIndex, 0, moved);
                 this.state.tasks = tasks;
                 this.renderTasks();
+                await API.tasks.reorder(this.state.currentUserId, tasks.map(t => t.id));
+            });
 
+            // ── Touch (mobile) ──
+            const handle = item.querySelector('.drag-handle');
+            if (!handle) return;
+
+            handle.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                this.state.dragSrcIndex = parseInt(item.dataset.index);
+                item.classList.add('dragging');
+                this.state.touchClone = item.cloneNode(true);
+                this.state.touchClone.style.cssText = `
+                    position: fixed;
+                    z-index: 9999;
+                    opacity: 0.85;
+                    pointer-events: none;
+                    width: ${item.offsetWidth}px;
+                    left: ${item.getBoundingClientRect().left}px;
+                    top: ${item.getBoundingClientRect().top}px;
+                    background: var(--bg-elevated);
+                    border: 1px solid var(--accent);
+                    border-radius: var(--radius-md);
+                `;
+                document.body.appendChild(this.state.touchClone);
+            }, { passive: false });
+
+            handle.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                if (this.state.touchClone) {
+                    this.state.touchClone.style.top = `${touch.clientY - 30}px`;
+                    this.state.touchClone.style.left = `${touch.clientX - item.offsetWidth / 2}px`;
+                }
+
+                // Find which item we're hovering over
+                taskList.querySelectorAll('.task-item').forEach(i => i.classList.remove('drag-over'));
+                const el = document.elementFromPoint(touch.clientX, touch.clientY);
+                const hovered = el?.closest('.task-item');
+                if (hovered && hovered !== item) {
+                    hovered.classList.add('drag-over');
+                    this.state.touchDestIndex = parseInt(hovered.dataset.index);
+                }
+            }, { passive: false });
+
+            handle.addEventListener('touchend', async () => {
+                item.classList.remove('dragging');
+                taskList.querySelectorAll('.task-item').forEach(i => i.classList.remove('drag-over'));
+                if (this.state.touchClone) {
+                    this.state.touchClone.remove();
+                    this.state.touchClone = null;
+                }
+
+                const destIndex = this.state.touchDestIndex;
+                if (destIndex == null || destIndex === this.state.dragSrcIndex) return;
+
+                const tasks = [...this.state.tasks];
+                const [moved] = tasks.splice(this.state.dragSrcIndex, 1);
+                tasks.splice(destIndex, 0, moved);
+                this.state.tasks = tasks;
+                this.state.touchDestIndex = null;
+                this.renderTasks();
                 await API.tasks.reorder(this.state.currentUserId, tasks.map(t => t.id));
             });
         });
-    }
+    }       
 };
