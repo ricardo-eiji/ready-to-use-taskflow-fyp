@@ -21,3 +21,6 @@ terraform.tfvars
 # OS
 .DS_Store
 .vscode/
+
+# Kubernetes
+k8s/secret.yaml
