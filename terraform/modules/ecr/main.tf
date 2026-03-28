@@ -3,6 +3,7 @@
 resource "aws_ecr_repository" "task_service" {
   name                 = "${var.project_name}/task-service"
   image_tag_mutability = "MUTABLE"
+  force_delete = true
 
   # Scan images for vulnerabilities on push — security best practice
   image_scanning_configuration {
@@ -15,6 +16,7 @@ resource "aws_ecr_repository" "task_service" {
 resource "aws_ecr_repository" "user_service" {
   name                 = "${var.project_name}/user-service"
   image_tag_mutability = "MUTABLE"
+  force_delete = true
 
   image_scanning_configuration {
     scan_on_push = true
@@ -26,6 +28,7 @@ resource "aws_ecr_repository" "user_service" {
 resource "aws_ecr_repository" "frontend" {
   name                 = "${var.project_name}/frontend"
   image_tag_mutability = "MUTABLE"
+  force_delete = true
 
   image_scanning_configuration {
     scan_on_push = true

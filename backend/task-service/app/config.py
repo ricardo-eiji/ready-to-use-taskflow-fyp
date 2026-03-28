@@ -12,7 +12,6 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    """Application Settings - All from Environment Variables"""
 
     # Application
     app_name: str = Field(default="Task Service", alias="APP_NAME")
@@ -23,8 +22,12 @@ class Settings(BaseSettings):
     host: str = Field(default="0.0.0.0", alias="HOST")
     port: int = Field(default=8001, alias="PORT")
 
-    # Database
-    database_url: str = Field(..., alias="DATABASE_URL")  # Required!
+    # Database – either full DATABASE_URL or individual components
+    database_url: Optional[str] = Field(default=None, alias="DATABASE_URL")
+    db_user: Optional[str] = Field(default=None, alias="DB_USER")
+    db_password: Optional[str] = Field(default=None, alias="DB_PASSWORD")
+    db_host: Optional[str] = Field(default=None, alias="DB_HOST")
+    db_name: Optional[str] = Field(default=None, alias="DB_NAME")
 
     # CORS (for frontend)
     cors_origins: str = Field(
@@ -51,14 +54,39 @@ class Settings(BaseSettings):
         """Parse CORS origins from comma-separated string"""
         return [origin.strip() for origin in self.cors_origins.split(",")]
 
+    @property
+    def resolved_database_url(self) -> str:
+        """Return the database URL, building it from components if needed."""
+        if self.database_url:
+            return self.database_url
+
+        # Build from individual components
+        if not all([self.db_user, self.db_password, self.db_host, self.db_name]):
+            raise ValueError(
+                "Either DATABASE_URL or all of DB_USER, DB_PASSWORD, DB_HOST, DB_NAME must be set"
+            )
+
+        # If db_host already includes port (e.g., contains colon), use as is.
+        # Otherwise, append default PostgreSQL port 5432.
+        host_part = self.db_host
+        if ":" not in host_part:
+            host_part = f"{host_part}:5432"
+
+        return f"postgresql://{self.db_user}:{self.db_password}@{host_part}/{self.db_name}"
+
     def validate_settings(self) -> None:
         """Validate required settings - Fail fast if missing"""
         errors = []
 
-        if not self.database_url:
-            errors.append("DATABASE_URL is required")
+        # Database check
+        try:
+            final_url = self.resolved_database_url
+            if not final_url:
+                errors.append("Database URL could not be determined")
+        except ValueError as e:
+            errors.append(str(e))
 
-        if "sqlite" in self.database_url and self.environment == "production":
+        if "sqlite" in self.resolved_database_url and self.environment == "production":
             errors.append("SQLite not allowed in production")
 
         if errors:
@@ -67,9 +95,13 @@ class Settings(BaseSettings):
                 print(f"  - {error}")
             sys.exit(1)
 
+        # Print resolved URL for confirmation (hide password)
+        masked_url = self.resolved_database_url
+        if "@" in masked_url:
+            masked_url = masked_url.split("@")[-1]
         print(f"✅ Configuration loaded successfully")
         print(f"   Environment: {self.environment}")
-        print(f"   Database: {self.database_url.split('@')[-1]}")  # Hide password
+        print(f"   Database: {masked_url}")
         print(f"   Debug: {self.debug}")
 
 
