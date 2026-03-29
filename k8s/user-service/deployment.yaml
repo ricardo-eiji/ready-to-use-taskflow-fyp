@@ -15,11 +15,13 @@ spec:
     spec:
       containers:
         - name: user-service
-          image: 552490306900.dkr.ecr.us-east-1.amazonaws.com/taskflow/user-service:v2
+          image: 552490306900.dkr.ecr.us-east-1.amazonaws.com/taskflow/user-service:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8002
           env:
+            - name: ENVIRONMENT
+              value: "production"
             - name: DB_USER
               valueFrom:
                 configMapKeyRef:
