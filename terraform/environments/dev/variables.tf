@@ -10,3 +10,7 @@ variable "db_password" {
   description = "RDS PostgreSQL password"
   sensitive   = true  # never printed in logs
 }
+
+variable "domain_name" {
+  default = "ricardoeiji.space"
+}

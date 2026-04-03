@@ -97,6 +97,8 @@ resource "aws_eks_node_group" "main" {
 
   instance_types = [var.node_instance_type]
 
+  ami_type = "AL2023_x86_64_STANDARD"
+
   # Auto scaling — best practice: let K8s scale nodes up/down based on load
   scaling_config {
     desired_size = 2

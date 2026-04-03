@@ -18,3 +18,11 @@ output "rds_endpoint" {
 output "eks_cluster_name" {
   value = module.eks.cluster_name
 }
+
+output "name_servers" {
+  value = module.dns.name_servers
+}
+
+output "certificate_arn" {
+  value = module.dns.certificate_arn
+}
