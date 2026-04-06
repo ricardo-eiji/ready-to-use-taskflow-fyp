@@ -1,0 +1,112 @@
+"""
+Configuration Module - 12-Factor App Compliant
+
+All configuration comes from environment variables.
+No hardcoded values. Works across local/docker/staging/production.
+"""
+import os
+import sys
+from typing import Optional
+from pydantic import Field
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+
+    # Application
+    app_name: str = Field(default="Task Service", alias="APP_NAME")
+    environment: str = Field(default="development", alias="ENVIRONMENT")
+    debug: bool = Field(default=False, alias="DEBUG")
+
+    # Server
+    host: str = Field(default="0.0.0.0", alias="HOST")
+    port: int = Field(default=8001, alias="PORT")
+
+    # Database – either full DATABASE_URL or individual components
+    database_url: Optional[str] = Field(default=None, alias="database_url")
+    db_user: Optional[str] = Field(default=None, alias="DB_USER")
+    db_password: Optional[str] = Field(default=None, alias="DB_PASSWORD")
+    db_host: Optional[str] = Field(default=None, alias="DB_HOST")
+    db_name: Optional[str] = Field(default=None, alias="DB_NAME")
+
+    # CORS (for frontend)
+    cors_origins: str = Field(
+        default="http://localhost:8080,http://127.0.0.1:8080",
+        alias="CORS_ORIGINS",
+    )
+
+    # Service URLs (for inter-service communication)
+    user_service_url: str = Field(
+        default="http://localhost:8002", alias="USER_SERVICE_URL"
+    )
+
+    # Logging
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+
+    class Config:
+        # Only load .env in development (not production)
+        env_file = ".env" if os.getenv("ENVIRONMENT") != "production" else None
+        env_file_encoding = "utf-8"
+        case_sensitive = False
+
+    @property
+    def cors_origins_list(self) -> list:
+        """Parse CORS origins from comma-separated string"""
+        return [origin.strip() for origin in self.cors_origins.split(",")]
+
+    @property
+    def resolved_database_url(self) -> str:
+        """Return the database URL, building it from components if needed."""
+        if self.database_url:
+            return self.database_url
+
+        # Build from individual components
+        if not all([self.db_user, self.db_password, self.db_host, self.db_name]):
+            raise ValueError(
+                "Either DATABASE_URL or all of DB_USER, DB_PASSWORD, DB_HOST, DB_NAME must be set"
+            )
+
+        # If db_host already includes port (e.g., contains colon), use as is.
+        # Otherwise, append default PostgreSQL port 5432.
+        host_part = self.db_host
+        if ":" not in host_part:
+            host_part = f"{host_part}:5432"
+
+        return f"postgresql://{self.db_user}:{self.db_password}@{host_part}/{self.db_name}"
+
+    def validate_settings(self) -> None:
+        """Validate required settings - Fail fast if missing"""
+        errors = []
+
+        # Database check
+        try:
+            final_url = self.resolved_database_url
+            if not final_url:
+                errors.append("Database URL could not be determined")
+        except ValueError as e:
+            errors.append(str(e))
+
+        if "sqlite" in self.resolved_database_url and self.environment == "production":
+            errors.append("SQLite not allowed in production")
+
+        if errors:
+            print("❌ Configuration Errors:")
+            for error in errors:
+                print(f"  - {error}")
+            sys.exit(1)
+
+        # Print resolved URL for confirmation (hide password)
+        masked_url = self.resolved_database_url
+        if "@" in masked_url:
+            masked_url = masked_url.split("@")[-1]
+        print(f"✅ Configuration loaded successfully")
+        print(f"   Environment: {self.environment}")
+        print(f"   Database: {masked_url}")
+        print(f"   Debug: {self.debug}")
+
+
+# Global settings instance
+settings = Settings()
+
+# Validate on import
+settings.validate_settings()

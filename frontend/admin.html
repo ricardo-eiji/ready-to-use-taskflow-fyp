@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — TaskFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="auth-brand" style="margin:0;">
+                    <span class="brand-mark">TF</span>
+                    <span class="brand-name">TaskFlow</span>
+                </div>
+                <span style="color:var(--text-muted); font-size:18px;">／</span>
+                <span style="font-family:var(--font-mono); font-size:13px; color:var(--text-secondary);">admin</span>
+            </div>
+            <div class="header-actions">
+                <span id="adminUsername"></span>
+                <button id="backToApp" class="btn-secondary">← Back to App</button>
+                <button id="adminLogout" class="btn-danger">Logout</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <p class="stat-number" id="totalUsers">—</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Tasks</h3>
+                    <p class="stat-number" id="totalTasks">—</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Completed</h3>
+                    <p class="stat-number" id="completedTasks">—</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Users</h3>
+                    <p class="stat-number" id="activeUsers">—</p>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="admin-panel">
+                <div class="panel-header">
+                    <h2>User Management</h2>
+                    <input type="text" id="searchUsers" placeholder="Search users..." class="search-input">
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Created</th>
+                                <th>Tasks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" class="loading">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Details Modal -->
+    <div id="userDetailsModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>User Details</h2>
+                <button class="close-btn" onclick="closeUserDetails()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="user-info">
+                    <p><strong>Username</strong><br><span id="detailUsername"></span></p>
+                    <p><strong>Email</strong><br><span id="detailEmail"></span></p>
+                    <p><strong>User ID</strong><br><span id="detailUserId"></span></p>
+                    <p><strong>Created</strong><br><span id="detailCreated"></span></p>
+                </div>
+                <h3>Tasks</h3>
+                <div id="userTasksList" class="tasks-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,35 +1,99 @@
-# Don't copy these files into Docker images
-# Speeds up builds and reduces image size
+# # Python
+# __pycache__/
+# *.py[cod]
+# *$py.class
+# *.so
+# .Python
+# venv/
+# env/
+# ENV/
 
-# Python cache
+# # Database files
+# *.db
+# *.sqlite
+# *.sqlite3
+
+# # IDE
+# .vscode/
+# .idea/
+# *.swp
+# *.swo
+
+# # OS
+# .DS_Store
+# Thumbs.db
+
+# # Testing
+# .pytest_cache/
+# .coverage
+# htmlcov/
+# coverage.xml
+
+# # Terraform (will add later)
+# *.tfstate
+# *.tfstate.*
+# .terraform/
+# *.tfvars
+
+# # Secrets - NEVER COMMIT THESE
+# *.pem
+# *.key
+# .env
+# .env.local
+# .env.*.local
+
+# # Logs
+# *.log
+
+# ============= Claude version (25/Feb/2026) ==========================
+
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
+*.so
 .Python
-
-# Virtual environments
 venv/
 env/
 ENV/
 
-# Database files (will be created inside container)
+# Database files
 *.db
 *.sqlite
-
-# Git
-.git/
-.gitignore
+*.sqlite3
 
 # IDE
 .vscode/
 .idea/
 *.swp
+*.swo
 
-# Tests (not needed in production)
-tests/
-*.pytest_cache/
+# OS
+.DS_Store
+Thumbs.db
 
-# Documentation
-README.md
-*.md
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+
+# Environment files - NEVER COMMIT
+.env
+.env.local
+.env.docker
+.env.production
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Docker
+.dockerignore

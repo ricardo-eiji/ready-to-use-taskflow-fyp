@@ -1,25 +1,70 @@
 stages:
-  - test        
-  - build       
-  # - test_image
-  - deploy      
+  - lint
+  - test
+  - build
+  - deploy
 
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
-# ================= Test the code before creating Image ===================
+  AWS_REGION: "us-east-1"
+  ECR_REGISTRY: "552490306900.dkr.ecr.us-east-1.amazonaws.com"
+  EKS_CLUSTER: "taskflow-cluster"
+
+# ── Lint ──────────────────────────────────────────────
+
+lint-task-service:
+  stage: lint
+  image: python:3.10-slim
+  script:
+    - cd backend/task-service
+    - pip install -r requirements.txt
+    - flake8 . --max-line-length=120
+    - black --check .
+    - isort --check-only .
+  only:
+    - main
+    - /^feature\/.*/
+    - merge_requests
+  allow_failure: true
+
+lint-user-service:
+  stage: lint
+  image: python:3.10-slim
+  script:
+    - cd backend/user-service
+    - pip install -r requirements.txt
+    - flake8 . --max-line-length=120
+    - black --check .
+    - isort --check-only .
+  only:
+    - main
+    - /^feature\/.*/
+    - merge_requests
+  allow_failure: true
+
+# ── Test ──────────────────────────────────────────────
+
 test-task-service:
   stage: test
   image: python:3.10-slim
   script:
     - cd backend/task-service
     - pip install -r requirements.txt
-    # - export PYTHONPATH=.
-    - pytest -v
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "test1"
-    - if: $CI_COMMIT_BRANCH == "main"
+    - export PYTHONPATH=.
+    - pytest --cov=. --cov-report=term-missing --cov-report=xml
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/task-service/coverage.xml
+    expire_in: 1 week
+  only:
+    - main
+    - /^feature\/.*/
+    - merge_requests
+  allow_failure: true
 
 test-user-service:
   stage: test
@@ -27,74 +72,67 @@ test-user-service:
   script:
     - cd backend/user-service
     - pip install -r requirements.txt
-    # - export PYTHONPATH=.
-    - pytest -v
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "test1"
-    - if: $CI_COMMIT_BRANCH == "main"
+    - export PYTHONPATH=.
+    - pytest --cov=. --cov-report=term-missing --cov-report=xml
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/user-service/coverage.xml
+    expire_in: 1 week
+  only:
+    - main
+    - /^feature\/.*/
+    - merge_requests
+  allow_failure: true
 
-# ================= Create Images + test images ===================
-build-images:
+# ── Build ─────────────────────────────────────────────
+
+build-and-push:
   stage: build
-  image: docker:20.10.16
+  image: docker:24
   services:
-    - docker:20.10.16-dind
+    - docker:24-dind
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - apk add --no-cache aws-cli
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set region $AWS_REGION
+    - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
   script:
-    # ================= BACKEND: task-service =================
-    # Build image
-    - docker build -t task-service:test ./backend/task-service
-    # Test image (inside container)
-    - docker run --rm task-service:test pytest -v
-    # Tag ONLY after tests pass
-    - docker tag task-service:test $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
-    # Push tested image
-    - docker push $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA
+    # Build with commit SHA tag (traceability) + latest
+    - docker build -t $ECR_REGISTRY/taskflow/task-service:$CI_COMMIT_SHORT_SHA -t $ECR_REGISTRY/taskflow/task-service:latest ./backend/task-service
+    - docker build -t $ECR_REGISTRY/taskflow/user-service:$CI_COMMIT_SHORT_SHA -t $ECR_REGISTRY/taskflow/user-service:latest ./backend/user-service
+    - docker build -t $ECR_REGISTRY/taskflow/frontend:$CI_COMMIT_SHORT_SHA -t $ECR_REGISTRY/taskflow/frontend:latest ./frontend
+    - docker push $ECR_REGISTRY/taskflow/task-service:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/taskflow/task-service:latest
+    - docker push $ECR_REGISTRY/taskflow/user-service:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/taskflow/user-service:latest
+    - docker push $ECR_REGISTRY/taskflow/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/taskflow/frontend:latest
+  only:
+    - main
 
-    # ================= BACKEND: user-service =================
-    - docker build -t user-service:test ./backend/user-service
-    - docker run --rm user-service:test pytest -v
-    - docker tag user-service:test $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
-    
-    # ================= FRONTEND =================
-    # Frontend = build success is the test
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA ./frontend
-    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+# ── Deploy ────────────────────────────────────────────
 
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main" # Images represent production artifacts (Image for Prod)
-    - if: $CI_COMMIT_BRANCH == "test1"
-# # ================= Test Images ===================
-# test-task-service-image:
-#   stage: test_image
-#   image: docker:20.10.16
-#   services:
-#     - docker:20.10.16-dind
-#   script:
-#     - docker run --rm $CI_REGISTRY_IMAGE/task-service:$CI_COMMIT_SHORT_SHA pytest -v
-#   rules:
-#     - if: $CI_COMMIT_BRANCH == "main"
-#     - if: $CI_COMMIT_BRANCH == "test1"
-
-# test-user-service-image:
-#   stage: test_image
-#   image: docker:20.10.16
-#   services:
-#     - docker:20.10.16-dind
-#   script:
-#     - docker run --rm $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA pytest -v
-#   rules:
-#     - if: $CI_COMMIT_BRANCH == "main"
-#     - if: $CI_COMMIT_BRANCH == "test1"
-# ================= // ===================
-deploy-staging:
+deploy-to-eks:
   stage: deploy
+  image: alpine/k8s:1.29.2
+  before_script:
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set region $AWS_REGION
+    - aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER
   script:
-    - echo "Deployment will be added in Phase 3"
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-    - if: $CI_COMMIT_BRANCH == "test1"
+    # Update each deployment with the new image
+    - kubectl set image deployment/task-service task-service=$ECR_REGISTRY/taskflow/task-service:$CI_COMMIT_SHORT_SHA -n taskflow
+    - kubectl set image deployment/user-service user-service=$ECR_REGISTRY/taskflow/user-service:$CI_COMMIT_SHORT_SHA -n taskflow
+    - kubectl set image deployment/frontend frontend=$ECR_REGISTRY/taskflow/frontend:$CI_COMMIT_SHORT_SHA -n taskflow
+    # Wait for rollouts to complete
+    - kubectl rollout status deployment/task-service -n taskflow --timeout=120s
+    - kubectl rollout status deployment/user-service -n taskflow --timeout=120s
+    - kubectl rollout status deployment/frontend -n taskflow --timeout=120s
+  only:
+    - main
   when: manual

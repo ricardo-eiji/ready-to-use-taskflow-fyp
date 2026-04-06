@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.db
+.coverage
+.coverage*
+htmlcov/
+.pytest_cache/
+
+# Environment files
+.env
+.env.local
+.env.docker
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+terraform.tfvars
+terraform/environments/dev/.terraform.tfstate.lock.info
+terraform/environments/dev/.terraform/
+
+# terraform/environments/dev/terraform.tfstate
+# terraform/environments/dev/terraform.tfstate.backup
+
+
+
+# Kubernetes
+k8s/secret.yaml
+
+# OS
+.DS_Store
+.vscode/
+
+
+
+

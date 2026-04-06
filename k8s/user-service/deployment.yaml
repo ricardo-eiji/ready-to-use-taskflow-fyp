@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: taskflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: 552490306900.dkr.ecr.us-east-1.amazonaws.com/taskflow/user-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8002
+          env:
+            - name: ENVIRONMENT
+              value: "production"
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-config
+                  key: DB_USER
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-config
+                  key: DB_NAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-secrets
+                  key: DB_PASSWORD
+            - name: DB_HOST
+              value: "taskflow-postgres.cho22qck8i8c.us-east-1.rds.amazonaws.com:5432"
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-secrets
+                  key: SECRET_KEY
+            - name: APP_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-config
+                  key: APP_NAME
+            - name: DEBUG
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-config
+                  key: DEBUG
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8002
+            initialDelaySeconds: 10
+            periodSeconds: 5
