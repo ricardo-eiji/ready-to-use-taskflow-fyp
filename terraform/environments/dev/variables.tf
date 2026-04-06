@@ -14,3 +14,13 @@ variable "db_password" {
 variable "domain_name" {
   default = "ricardoeiji.space"
 }
+
+variable "alb_name" {
+  default = ""
+}
+
+variable "enable_alb_lookup" {
+  description = "Enable ALB lookup via data source"
+  type        = bool
+  default     = true
+}

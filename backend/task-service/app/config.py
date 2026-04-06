@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     port: int = Field(default=8001, alias="PORT")
 
     # Database – either full DATABASE_URL or individual components
-    database_url: Optional[str] = Field(default=None, alias="DATABASE_URL")
+    database_url: Optional[str] = Field(default=None, alias="database_url")
     db_user: Optional[str] = Field(default=None, alias="DB_USER")
     db_password: Optional[str] = Field(default=None, alias="DB_PASSWORD")
     db_host: Optional[str] = Field(default=None, alias="DB_HOST")
