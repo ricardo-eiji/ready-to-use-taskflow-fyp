@@ -125,7 +125,7 @@ deploy-to-eks:
     - aws configure set region $AWS_REGION
     - aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER
   script:
-    # Update each deployment with the new image
+    # Update each deployment with the new image (Via CLI)
     - kubectl set image deployment/task-service task-service=$ECR_REGISTRY/taskflow/task-service:$CI_COMMIT_SHORT_SHA -n taskflow
     - kubectl set image deployment/user-service user-service=$ECR_REGISTRY/taskflow/user-service:$CI_COMMIT_SHORT_SHA -n taskflow
     - kubectl set image deployment/frontend frontend=$ECR_REGISTRY/taskflow/frontend:$CI_COMMIT_SHORT_SHA -n taskflow
