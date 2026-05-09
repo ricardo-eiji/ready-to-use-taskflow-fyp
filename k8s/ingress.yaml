@@ -8,11 +8,12 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
     alb.ingress.kubernetes.io/ssl-redirect: '443'
-    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:552490306900:certificate/aa88f981-d8f1-4267-8586-db997dfc8de2
+    # Replace with your ACM certificate ARN after terraform apply
+    alb.ingress.kubernetes.io/certificate-arn: YOUR_CERTIFICATE_ARN
 spec:
   ingressClassName: alb
   rules:
-    - host: ricardoeiji.space
+    - host: YOUR_DOMAIN
       http:
         paths:
           - path: /tasks

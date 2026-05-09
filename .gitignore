@@ -20,18 +20,12 @@ terraform.tfvars
 terraform/environments/dev/.terraform.tfstate.lock.info
 terraform/environments/dev/.terraform/
 
-# terraform/environments/dev/terraform.tfstate
-# terraform/environments/dev/terraform.tfstate.backup
-
-
-
-# Kubernetes
+# Kubernetes secrets
 k8s/secret.yaml
+
+# AWS
+iam_policy.json
 
 # OS
 .DS_Store
 .vscode/
-
-
-
-
