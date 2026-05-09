@@ -19,6 +19,7 @@ htmlcov/
 terraform.tfvars
 terraform/environments/dev/.terraform.tfstate.lock.info
 terraform/environments/dev/.terraform/
+terraform/environments/dev/dev.tfvars
 
 # Kubernetes secrets
 k8s/secret.yaml
@@ -29,3 +30,4 @@ iam_policy.json
 # OS
 .DS_Store
 .vscode/
+
